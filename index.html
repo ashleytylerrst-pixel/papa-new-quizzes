@@ -1,1311 +1,970 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Papa New Quizzes</title>
 <style>
-:root {
-  --bg:#f5f5f7;--surface:rgba(255,255,255,0.72);--text:#1d1d1f;--text-secondary:#6e6e73;
-  --text-tertiary:#aeaeb2;--separator:rgba(0,0,0,0.08);--blue:#0071e3;--blue-light:#147ce5;
-  --green:#34c759;--red:#ff3b30;--gold:#ff9f0a;--radius:18px;--radius-sm:12px;--radius-xs:8px;
-  --nufc:#241f20;--mufc:#DA291C;--cfc:#034694;
+/* ── TOKENS ─────────────────────────────────────────────────── */
+:root{
+  --bg:#F5F5F7; --card:#FFFFFF; --fill:rgba(120,120,128,0.12); --fill-2:rgba(120,120,128,0.2);
+  --text:#1D1D1F; --text-2:#6E6E73; --sep:rgba(60,60,67,0.16);
+  --ink:#1D1D1F; --on-ink:#FFFFFF;            /* primary buttons, found slots */
+  --pitch:#1B6B38; --pitch-soft:rgba(27,107,56,0.1); --on-pitch:#FFFFFF;  /* correct / goal */
+  --miss:#C4001A; --miss-soft:rgba(196,0,26,0.08);                           /* wrong */
+  --link:#0066CC;
+  --turf-a:#EEF2EE; --turf-b:#E6ECE7; --line:rgba(27,107,56,0.35);
+  --nufc:#241F20; --mufc:#DA291C; --cfc:#034694;
+  --r:20px; --r-sm:12px; --r-xs:10px;
+  --shadow:0 1px 2px rgba(0,0,0,0.04),0 6px 20px rgba(0,0,0,0.05);
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;
+  --font-display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
-body{font-family:-apple-system,'SF Pro Display','SF Pro Text',BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(0,113,227,0.07) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 0% 100%,rgba(218,41,28,0.05) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(3,70,148,0.05) 0%,transparent 60%);pointer-events:none;}
-.page{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:48px 20px 80px;}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000000; --card:#1C1C1E; --fill:rgba(118,118,128,0.24); --fill-2:rgba(118,118,128,0.32);
+    --text:#F5F5F7; --text-2:#A1A1A6; --sep:rgba(84,84,88,0.6);
+    --ink:#F5F5F7; --on-ink:#000000;
+    --pitch:#30D158; --pitch-soft:rgba(48,209,88,0.14); --on-pitch:#000000;
+    --miss:#FF6961; --miss-soft:rgba(255,105,97,0.12);
+    --link:#2997FF;
+    --turf-a:#122016; --turf-b:#0F1B13; --line:rgba(48,209,88,0.35);
+    --nufc:#8E8E93;
+    --shadow:none;
+  }
+}
+@media (prefers-contrast: more){
+  :root{--text-2:#3A3A3C;--sep:rgba(60,60,67,0.4);}
+  @media (prefers-color-scheme: dark){:root{--text-2:#D1D1D6;}}
+}
 
-/* NAV */
-.top-nav{display:flex;justify-content:flex-end;margin-bottom:40px;}
-.nav-pill{background:rgba(0,0,0,0.05);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:980px;display:flex;padding:3px;gap:2px;}
-.nav-pill button{background:transparent;border:none;font-family:inherit;font-size:13px;font-weight:500;color:var(--text-secondary);padding:6px 16px;border-radius:980px;cursor:pointer;transition:all 0.25s ease;letter-spacing:-0.01em;white-space:nowrap;}
-.nav-pill button.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.12),0 1px 2px rgba(0,0,0,0.08);}
+/* ── BASE ───────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:var(--font);font-size:17px;line-height:1.47;color:var(--text);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;}
+button,input,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:6px;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));}
+.num{font-variant-numeric:tabular-nums;}
 
-/* HEADER */
-.header{text-align:center;margin-bottom:48px;}
-.header-eyebrow{font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;}
-h1{font-size:clamp(40px,9vw,64px);font-weight:700;letter-spacing:-0.03em;line-height:1.0;background:linear-gradient(135deg,var(--text) 40%,#6e6e73 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.header-sub{font-size:17px;color:var(--text-secondary);margin-top:10px;font-weight:400;letter-spacing:-0.01em;}
-.club-dots{display:flex;justify-content:center;gap:6px;margin-top:16px;}
-.club-dot{height:4px;border-radius:2px;}
-.club-dot.nufc{background:var(--nufc);width:28px;}
-.club-dot.mufc{background:var(--mufc);width:28px;}
-.club-dot.cfc{background:var(--cfc);width:28px;}
+/* ── TOP BAR / BRAND ────────────────────────────────────────── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px;}
+.brand{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:var(--text);}
+.brand-name{font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:-0.01em;}
+.brand-stripe{display:flex;gap:3px;}
+.brand-stripe i{display:block;width:18px;height:3px;border-radius:2px;}
+.tabs{display:flex;gap:2px;}
+.tab{background:none;border:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:980px;font-size:15px;font-weight:500;color:var(--text-2);display:flex;align-items:center;gap:6px;}
+.tab svg{width:20px;height:20px;}
+.tab[aria-current="page"]{color:var(--text);background:var(--fill);}
+@media (max-width:640px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:0.5px solid var(--sep);}
+  .tab{flex-direction:column;gap:2px;font-size:11px;padding:4px 18px;min-width:72px;}
+  .tab[aria-current="page"]{background:none;color:var(--text);}
+  .tab:not([aria-current="page"]) svg{opacity:0.7;}
+}
+@media (prefers-reduced-transparency: reduce){.tabs{background:var(--card)!important;backdrop-filter:none!important;}}
 
-/* GLASS CARD */
-.glass-card{background:var(--surface);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border-radius:var(--radius);border:0.5px solid rgba(255,255,255,0.8);box-shadow:0 2px 6px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.06),inset 0 0.5px 0 rgba(255,255,255,0.9);overflow:hidden;}
+/* ── TYPE ───────────────────────────────────────────────────── */
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:0.02em;color:var(--text-2);}
+.h1{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-0.022em;line-height:1.12;}
+.h2{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-0.015em;line-height:1.2;}
+.sub{font-size:15px;color:var(--text-2);}
+.page-head{padding:24px 0 16px;}
+.page-head .h1{margin-top:4px;}
+.page-head .sub{margin-top:6px;}
 
-/* LOADING */
-.loading-state{text-align:center;padding:60px 20px;color:var(--text-secondary);font-size:15px;}
-.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(0,0,0,0.1);border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:8px;}
+/* ── SURFACES ───────────────────────────────────────────────── */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+.card+.card{margin-top:12px;}
+.pad{padding:20px;}
+.group-label{font-size:13px;color:var(--text-2);padding:24px 4px 8px;text-transform:uppercase;letter-spacing:0.04em;font-weight:500;}
+.rowlist>*+*{border-top:0.5px solid var(--sep);}
+
+/* ── CONTROLS ───────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border:none;border-radius:14px;background:var(--ink);color:var(--on-ink);font-size:17px;font-weight:600;letter-spacing:-0.01em;width:100%;transition:transform .15s ease,opacity .15s ease;}
+.btn:active{transform:scale(0.98);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;}
+.btn.secondary{background:var(--fill);color:var(--text);}
+.btn.danger{background:var(--miss-soft);color:var(--miss);}
+.btn.small{min-height:44px;width:auto;font-size:15px;padding:0 18px;border-radius:12px;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;}
+.btn-row .btn{flex:1;min-width:140px;}
+.link{background:none;border:none;color:var(--link);font-size:15px;font-weight:500;min-height:44px;padding:0 4px;display:inline-flex;align-items:center;gap:4px;}
+.field{width:100%;min-height:50px;background:var(--fill);border:1.5px solid transparent;border-radius:12px;padding:12px 16px;font-size:17px;outline:none;transition:border-color .15s,background .15s;}
+.field:focus{border-color:var(--link);background:transparent;}
+.field::placeholder{color:var(--text-2);opacity:0.8;}
+.field.error{border-color:var(--miss);}
+textarea.field{min-height:96px;resize:vertical;line-height:1.4;font-size:15px;}
+.label{display:block;font-size:13px;font-weight:600;color:var(--text-2);margin:16px 0 6px;}
+.help{font-size:13px;color:var(--text-2);margin-top:6px;line-height:1.45;}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px;}
+.seg button{flex:1;min-height:40px;border:none;background:none;border-radius:9px;font-size:15px;font-weight:500;color:var(--text-2);}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:980px;background:var(--fill);color:var(--text);}
+.badge.pitch{background:var(--pitch-soft);color:var(--pitch);}
+.msg{font-size:15px;margin-top:10px;min-height:22px;}
+.msg.ok{color:var(--pitch);font-weight:500;}
+.msg.err{color:var(--miss);}
+
+/* ── PITCH (signature) ──────────────────────────────────────── */
+.turf{background:repeating-linear-gradient(180deg,var(--turf-a) 0 28px,var(--turf-b) 28px 56px);position:relative;}
+.pitch-svg{display:block;width:100%;height:auto;}
+.pitch-svg .ln{fill:none;stroke:var(--line);stroke-width:0.45;}
+.pitch-svg .goal{fill:var(--text);}
+.pitch-svg .ball{fill:var(--text);stroke:var(--card);stroke-width:0.5;}
+.pitch-svg .mark{fill:var(--pitch);}
+.pitch-svg .mark-t{fill:var(--on-pitch);font-size:2.6px;font-weight:700;font-family:var(--font);}
+.pitch-svg .zone-t{fill:var(--text);opacity:0.8;font-size:2.4px;font-weight:600;font-family:var(--font);}
+
+/* ── GAME CARD (home) ───────────────────────────────────────── */
+.game-hero{padding:22px 20px 0;}
+.game-hero .h1{margin:10px 0 8px;}
+.rules{list-style:none;padding:4px 20px 0;}
+.rules li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15px;line-height:1.4;}
+.rules li+li{border-top:0.5px solid var(--sep);}
+.rules .k{flex-shrink:0;width:26px;height:26px;border-radius:8px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+.start{padding:16px 20px 20px;}
+.start .field{text-align:center;margin-bottom:10px;}
+.name-note{font-size:13px;color:var(--text-2);text-align:center;margin-top:10px;line-height:1.4;}
+.format-strip{height:120px;overflow:hidden;}
+
+/* ── LIST ROWS (past, review) ───────────────────────────────── */
+.row{display:flex;align-items:center;gap:14px;padding:14px 20px;min-height:60px;width:100%;background:none;border:none;text-align:left;}
+button.row:hover{background:var(--fill);}
+.row-main{flex:1;min-width:0;}
+.row-title{font-size:17px;font-weight:500;}
+.row-meta{font-size:13px;color:var(--text-2);margin-top:2px;}
+.chev{color:var(--text-2);font-size:20px;}
+
+/* ── PLAY: STANDARD QUIZ ────────────────────────────────────── */
+.progress{display:flex;align-items:center;gap:14px;padding:16px 20px;}
+.progress .count{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-0.02em;}
+.progress .count span{color:var(--text-2);font-weight:400;}
+.bar{flex:1;height:6px;background:var(--fill);border-radius:3px;overflow:hidden;}
+.bar i{display:block;height:100%;background:var(--pitch);border-radius:3px;transition:width .4s ease;}
+.q{padding:18px 20px;}
+.q+.q{border-top:0.5px solid var(--sep);}
+.q-top{display:flex;gap:12px;margin-bottom:12px;}
+.q-n{font-size:15px;font-weight:600;color:var(--text-2);width:22px;flex-shrink:0;}
+.q-text{flex:1;font-size:17px;font-weight:500;line-height:1.35;}
+.q-img{width:100%;max-height:220px;object-fit:cover;border-radius:var(--r-sm);margin-bottom:14px;}
+.q-ans{display:flex;gap:10px;align-items:center;padding-left:34px;}
+.q-ans .field{min-height:46px;font-size:16px;}
+.q.solved .field{background:var(--pitch-soft);color:var(--pitch);font-weight:600;border-color:transparent;}
+.q.solved .q-n{color:var(--pitch);}
+.pts{font-size:13px;font-weight:700;padding:3px 9px;border-radius:980px;background:var(--pitch-soft);color:var(--pitch);flex-shrink:0;}
+.pts.low{background:var(--fill);color:var(--text);}
+.q-hint{margin:10px 0 0 34px;padding:10px 14px;border-radius:10px;background:var(--fill);font-size:15px;line-height:1.4;}
+.q-hint b{display:block;font-size:13px;color:var(--text-2);font-weight:600;margin-bottom:2px;}
+.q-note{margin:8px 0 0 34px;font-size:13px;color:var(--text-2);}
+.shake{animation:shake .4s ease;border-color:var(--miss)!important;}
+
+/* ── PLAY: TENABLE ──────────────────────────────────────────── */
+.statbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:12px;}
+.stat-k{font-size:13px;color:var(--text-2);font-weight:500;}
+.stat-v{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1.1;}
+.stat-v span{color:var(--text-2);font-weight:400;}
+.prompt{padding:22px 20px 6px;font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:-0.015em;line-height:1.25;text-align:center;}
+.prompt-sub{padding:0 20px 16px;font-size:15px;color:var(--text-2);text-align:center;}
+.slots{display:flex;flex-direction:column;gap:6px;padding:0 16px 16px;}
+.slot{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;background:var(--fill);}
+.slot .n{width:22px;font-weight:700;color:var(--text-2);font-size:15px;}
+.slot .nm{flex:1;font-weight:500;}
+.slot .st{font-size:13px;font-weight:600;color:var(--text-2);}
+.slot.found{background:var(--ink);color:var(--on-ink);}
+.slot.found .n,.slot.found .st{color:var(--on-ink);opacity:0.7;}
+.slot.missed .nm{color:var(--text-2);}
+.answer-bar{display:flex;gap:10px;padding:0 16px 8px;}
+.feedback{min-height:22px;padding:0 20px 14px;font-size:15px;color:var(--text-2);}
+.feedback.good{color:var(--pitch);font-weight:500;}
+.feedback.bad{color:var(--miss);}
+
+/* ── PLAY: WORLDIES ─────────────────────────────────────────── */
+.timer{height:4px;background:var(--fill);}
+.timer i{display:block;height:100%;background:var(--text);transition:width .25s linear;}
+.timer.low i{background:var(--miss);}
+.shot-q{padding:20px 20px 16px;font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-0.018em;line-height:1.22;}
+.shot-pitch{position:relative;}
+.shot-call{position:absolute;left:0;right:0;top:44%;text-align:center;pointer-events:none;}
+.call{display:inline-block;font-family:var(--font-display);font-size:30px;font-weight:800;letter-spacing:-0.02em;padding:6px 16px;border-radius:12px;background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,0.12);}
+.call.goal{color:var(--pitch);}
+.call.wide{color:var(--miss);}
+.call small{display:block;font-size:13px;font-weight:600;color:var(--text-2);letter-spacing:0;}
+.shot-foot{padding:14px 16px 16px;}
+.shot-said{font-size:15px;margin-bottom:12px;padding:0 4px;}
+.shot-said b{font-weight:600;}
+.tier-key{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 18px;}
+.tier-key .badge{font-weight:500;}
+.tier-key .badge b{font-weight:700;}
+
+/* ── RESULTS ────────────────────────────────────────────────── */
+.result-top{text-align:center;padding:28px 20px 8px;}
+.result-big{font-family:var(--font-display);font-size:72px;font-weight:800;letter-spacing:-0.04em;line-height:1;margin:6px 0 4px;}
+.result-sub{font-size:15px;color:var(--text-2);}
+.verdict{font-size:20px;font-weight:600;margin-top:10px;}
+.result-actions{padding:20px;}
+.share{background:#000;color:#fff;border-radius:var(--r);padding:24px;text-align:center;margin:0 20px 20px;position:relative;overflow:hidden;}
+.share .stripe{position:absolute;left:0;right:0;top:0;height:4px;display:flex;}
+.share .stripe i{flex:1;}
+.share .t{font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.65);font-weight:600;}
+.share .w{font-size:15px;color:rgba(255,255,255,0.8);margin-top:4px;}
+.share .n{font-size:22px;font-weight:700;margin-top:10px;}
+.share .s{font-family:var(--font-display);font-size:56px;font-weight:800;letter-spacing:-0.04em;line-height:1.05;}
+.share .d{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0;}
+.share .d i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-style:normal;background:rgba(255,255,255,0.14);color:rgba(255,255,255,0.75);}
+.share .d i.on{background:#30D158;color:#000;}
+.share .d i.half{background:#fff;color:#000;}
+.share .f{font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:0.04em;}
+.review .row{align-items:flex-start;}
+.review .rn{width:22px;font-weight:600;color:var(--text-2);flex-shrink:0;padding-top:1px;}
+.review .ra{font-size:15px;color:var(--text-2);margin-top:2px;}
+.review .ok .ra{color:var(--pitch);}
+.sheet-tier{font-size:13px;font-weight:600;color:var(--text-2);margin-top:10px;}
+.sheet-list{font-size:15px;line-height:1.5;}
+details.team{padding:0 20px 14px 56px;}
+details.team summary{color:var(--link);font-size:15px;font-weight:500;cursor:pointer;min-height:36px;display:flex;align-items:center;list-style:none;}
+details.team summary::-webkit-details-marker{display:none;}
+
+/* ── LEAGUE ─────────────────────────────────────────────────── */
+.table{width:100%;border-collapse:collapse;}
+.table th{font-size:13px;font-weight:600;color:var(--text-2);text-align:left;padding:12px 10px;border-bottom:0.5px solid var(--sep);}
+.table th:first-child,.table td:first-child{padding-left:20px;}
+.table th:last-child,.table td:last-child{padding-right:20px;}
+.table td{padding:14px 10px;border-bottom:0.5px solid var(--sep);font-size:17px;}
+.table tr:last-child td{border-bottom:none;}
+.table .r{text-align:right;}
+.table .pos{width:40px;font-weight:700;color:var(--text-2);}
+.table .who{font-weight:600;}
+.table .tot{font-family:var(--font-display);font-weight:700;font-size:20px;}
+.table tr.me td{background:var(--fill);}
+.you{font-size:11px;font-weight:700;background:var(--ink);color:var(--on-ink);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px;}
+.wk{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 4px;border-radius:9px;font-size:13px;font-weight:600;background:var(--fill);}
+.wk.top{background:var(--pitch-soft);color:var(--pitch);}
+.wk.none{background:none;color:var(--text-2);}
+.weeks-scroll{overflow-x:auto;}
+.weeks-scroll th.w,.weeks-scroll td.w{text-align:center;padding:10px 4px;}
+@media (max-width:520px){.table .w.old{display:none;}.table th,.table td{padding-left:6px;padding-right:6px;}}
+
+/* ── ADMIN ──────────────────────────────────────────────────── */
+.admin-q{border-top:0.5px solid var(--sep);}
+.admin-q summary{display:flex;align-items:center;gap:12px;padding:14px 20px;min-height:52px;cursor:pointer;list-style:none;}
+.admin-q summary::-webkit-details-marker{display:none;}
+.admin-q summary .row-title{font-size:15px;}
+.admin-q .body{padding:0 20px 18px;}
+.tier-label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;margin:14px 0 6px;}
+.tier-label span{color:var(--text-2);font-weight:500;}
+.ten-row{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+.ten-row .n{width:22px;font-weight:600;color:var(--text-2);font-size:15px;flex-shrink:0;}
+.ten-row .field{min-height:44px;font-size:15px;padding:10px 12px;}
+.ten-row .stat{width:120px;flex-shrink:0;}
+.std-q{padding:16px 20px;border-top:0.5px solid var(--sep);}
+.std-q .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px;font-weight:600;}
+.std-q .field{min-height:44px;font-size:15px;padding:10px 12px;margin-bottom:6px;}
+.icon-btn{background:none;border:none;min-width:44px;min-height:44px;color:var(--text-2);font-size:22px;border-radius:10px;}
+.icon-btn:hover{color:var(--miss);background:var(--miss-soft);}
+
+/* ── STATES ─────────────────────────────────────────────────── */
+.empty{text-align:center;padding:48px 24px;}
+.empty .h2{margin-bottom:6px;}
+.empty p{color:var(--text-2);font-size:15px;}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--fill-2);border-top-color:var(--text);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px;}
+.loading{padding:48px 20px;text-align:center;color:var(--text-2);font-size:15px;}
+
 @keyframes spin{to{transform:rotate(360deg);}}
-
-/* NAME SCREEN */
-.name-screen{padding:40px 32px;text-align:center;}
-.name-screen-emoji{font-size:52px;margin-bottom:20px;display:block;}
-.name-screen h2{font-size:26px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;}
-.name-screen p{font-size:15px;color:var(--text-secondary);margin-bottom:28px;line-height:1.5;}
-.name-field{width:100%;background:rgba(0,0,0,0.04);border:0.5px solid rgba(0,0,0,0.1);border-radius:var(--radius-xs);font-family:inherit;font-size:17px;color:var(--text);padding:13px 16px;outline:none;text-align:center;transition:all 0.2s;margin-bottom:12px;}
-.name-field:focus{border-color:var(--blue);background:rgba(0,113,227,0.04);box-shadow:0 0 0 3px rgba(0,113,227,0.12);}
-.name-field.error{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(255,59,48,0.12)!important;}
-
-/* APPLE BUTTON */
-.apple-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;font-family:inherit;font-size:15px;font-weight:600;border:none;border-radius:980px;padding:13px 28px;cursor:pointer;transition:all 0.2s;letter-spacing:-0.01em;width:100%;}
-.apple-btn:hover{background:var(--blue-light);transform:scale(1.01);}
-.apple-btn:active{transform:scale(0.98);}
-.apple-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important;}
-.apple-btn-secondary{background:rgba(0,0,0,0.05);color:var(--text);}
-.apple-btn-secondary:hover{background:rgba(0,0,0,0.08);}
-.apple-btn-danger{background:rgba(255,59,48,0.1);color:var(--red);}
-.apple-btn-danger:hover{background:rgba(255,59,48,0.18);}
-
-/* SCORE BAR */
-.score-bar{display:flex;align-items:center;padding:14px 20px;}
-.score-fraction{font-size:28px;font-weight:700;letter-spacing:-0.03em;color:var(--text);line-height:1;}
-.score-fraction span{color:var(--text-tertiary);font-weight:400;}
-.progress-wrap{flex:1;margin:0 16px;}
-.progress-track{height:4px;background:rgba(0,0,0,0.06);border-radius:2px;overflow:hidden;}
-.progress-fill{height:100%;border-radius:2px;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);background:linear-gradient(90deg,var(--nufc),var(--mufc),var(--cfc));}
-.pct-label{font-size:12px;color:var(--text-tertiary);font-weight:500;}
-
-/* QUESTIONS */
-.questions{display:flex;flex-direction:column;gap:2px;}
-.q-card{background:var(--surface);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);padding:18px 20px;border-bottom:0.5px solid var(--separator);transition:background 0.3s;position:relative;}
-.q-card:first-child{border-radius:var(--radius) var(--radius) 0 0;}
-.q-card:last-child{border-radius:0 0 var(--radius) var(--radius);border-bottom:none;}
-.q-card.solved{background:rgba(52,199,89,0.06);}
-.q-card::before{content:'';position:absolute;left:0;top:10%;height:80%;width:3px;border-radius:0 2px 2px 0;opacity:0;transition:opacity 0.3s;}
-.q-card.solved::before{opacity:1;}
-.q-card:nth-child(3n+1).solved::before{background:var(--nufc);}
-.q-card:nth-child(3n+2).solved::before{background:var(--mufc);}
-.q-card:nth-child(3n).solved::before{background:var(--cfc);}
-.q-img{width:100%;max-height:200px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:14px;}
-.q-row{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
-.q-num{font-size:13px;font-weight:600;color:var(--text-tertiary);width:20px;flex-shrink:0;padding-top:2px;}
-.q-card.solved .q-num{color:var(--green);}
-.q-text{font-size:15px;font-weight:500;color:var(--text);line-height:1.4;flex:1;}
-
-/* Score badge per question */
-.q-score-badge{display:none;font-size:11px;font-weight:700;padding:2px 7px;border-radius:980px;flex-shrink:0;margin-top:2px;}
-.q-score-badge.pts3{background:rgba(52,199,89,0.15);color:#1a7f37;}
-.q-score-badge.pts1{background:rgba(255,159,10,0.15);color:#b25000;}
-.q-card.solved .q-score-badge{display:inline-flex;}
-
-.q-answer-row{display:flex;gap:10px;align-items:center;}
-.q-input{flex:1;background:rgba(0,0,0,0.04);border:0.5px solid rgba(0,0,0,0.1);border-radius:var(--radius-xs);color:var(--text);font-family:inherit;font-size:15px;padding:10px 14px;outline:none;transition:all 0.2s;}
-.q-input:focus:not(:disabled){border-color:var(--blue);background:rgba(0,113,227,0.04);box-shadow:0 0 0 3px rgba(0,113,227,0.1);}
-.q-input::placeholder{color:var(--text-tertiary);font-size:14px;}
-.q-input:disabled{cursor:default;background:transparent;border-color:transparent;}
-.q-input:disabled::placeholder{color:transparent;}
-.q-input.shake{animation:shake 0.4s ease;border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(255,59,48,0.12)!important;}
-.q-input.correct{border-color:var(--green)!important;background:rgba(52,199,89,0.06)!important;color:var(--green)!important;font-weight:500;}
-.q-checkmark{width:22px;height:22px;border-radius:50%;background:var(--green);display:none;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:#fff;animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
-.q-card.solved .q-checkmark{display:flex;}
-.q-hint{display:none;margin-top:10px;padding:10px 14px;background:rgba(255,159,10,0.08);border-radius:var(--radius-xs);font-size:13px;color:#b25000;line-height:1.5;}
-.q-hint.show{display:block;animation:fadeSlide 0.3s ease;}
-.q-hint-label{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;opacity:0.7;}
-.q-wrong{font-size:12px;color:var(--text-tertiary);margin-top:6px;display:none;}
-.q-wrong.show{display:block;}
-
-/* WIN SCREEN */
-.win-wrap{padding:40px 28px 32px;text-align:center;}
-.win-score-display{font-size:80px;font-weight:800;letter-spacing:-0.05em;line-height:1;margin-bottom:4px;background:linear-gradient(135deg,var(--nufc) 0%,var(--mufc) 50%,var(--cfc) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.win-total{font-size:17px;color:var(--text-tertiary);margin-bottom:8px;font-weight:400;}
-.win-name{font-size:28px;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px;}
-.win-verdict{font-size:17px;color:var(--text-secondary);margin-bottom:8px;}
-.win-points-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,113,227,0.08);border:0.5px solid rgba(0,113,227,0.2);border-radius:980px;padding:6px 16px;font-size:14px;font-weight:600;color:var(--blue);margin-bottom:24px;}
-.win-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px;}
-.win-actions .apple-btn{flex:1;min-width:140px;}
-
-/* RESULTS CARD */
-.results-card{display:none;background:#1d1d1f;border-radius:var(--radius);padding:28px;text-align:center;margin-bottom:28px;overflow:hidden;position:relative;}
-.results-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--nufc) 0%,var(--nufc) 33.3%,var(--mufc) 33.3%,var(--mufc) 66.6%,var(--cfc) 66.6%,var(--cfc) 100%);}
-.results-card.visible{display:block;animation:fadeSlide 0.4s ease;}
-.rc-title{font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px;}
-.rc-week{font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:4px;}
-.rc-name{font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#fff;margin-bottom:8px;}
-.rc-score{font-size:64px;font-weight:800;letter-spacing:-0.04em;line-height:1;color:#fff;margin-bottom:4px;}
-.rc-points{font-size:17px;color:rgba(255,255,255,0.5);margin-bottom:8px;}
-.rc-verdict{font-size:17px;color:rgba(255,255,255,0.6);margin-bottom:20px;}
-.rc-dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:20px;}
-.rc-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
-.rc-dot.pts3{background:var(--green);color:#fff;}
-.rc-dot.pts1{background:var(--gold);color:#fff;}
-.rc-dot.no{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);}
-.rc-footer{font-size:11px;color:rgba(255,255,255,0.25);letter-spacing:0.04em;text-transform:uppercase;}
-
-/* REVIEW */
-.review-section{text-align:left;}
-.review-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:12px;padding:0 4px;}
-.review-item{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:0.5px solid var(--separator);background:var(--surface);}
-.review-item:first-of-type{border-radius:var(--radius-sm) var(--radius-sm) 0 0;}
-.review-item:last-of-type{border-radius:0 0 var(--radius-sm) var(--radius-sm);border-bottom:none;}
-.review-item.pts3{background:rgba(52,199,89,0.06);}
-.review-item.pts1{background:rgba(255,159,10,0.06);}
-.review-num{font-size:13px;font-weight:600;color:var(--text-tertiary);width:18px;flex-shrink:0;padding-top:1px;}
-.review-item.pts3 .review-num,.review-item.pts1 .review-num{color:var(--green);}
-.review-body{flex:1;}
-.review-q{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}
-.review-a{font-size:12px;color:var(--text-tertiary);}
-.review-item.pts3 .review-a{color:var(--green);}
-.review-item.pts1 .review-a{color:#b25000;}
-.review-pts{font-size:11px;font-weight:700;flex-shrink:0;padding:2px 7px;border-radius:980px;}
-.pts3-badge{background:rgba(52,199,89,0.15);color:#1a7f37;}
-.pts1-badge{background:rgba(255,159,10,0.15);color:#b25000;}
-.pts0-badge{background:rgba(0,0,0,0.06);color:var(--text-tertiary);}
-
-/* NO QUIZ */
-.no-quiz{padding:60px 28px;text-align:center;}
-.no-quiz-emoji{font-size:44px;display:block;margin-bottom:16px;}
-.no-quiz h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;}
-.no-quiz p{font-size:15px;color:var(--text-secondary);line-height:1.5;}
-
-/* ── LEAGUE TABLE ── */
-.league-header{text-align:center;margin-bottom:32px;}
-.league-header h2{font-size:32px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;}
-.league-header p{font-size:15px;color:var(--text-secondary);}
-
-.league-table{width:100%;border-collapse:collapse;}
-.league-table th{font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-tertiary);padding:10px 16px;text-align:left;border-bottom:0.5px solid var(--separator);}
-.league-table th.num{text-align:right;}
-.league-table td{padding:14px 16px;border-bottom:0.5px solid var(--separator);font-size:15px;}
-.league-table tr:last-child td{border-bottom:none;}
-.league-table tr.me td{background:rgba(0,113,227,0.04);}
-
-.pos-cell{font-size:13px;font-weight:700;color:var(--text-tertiary);width:28px;}
-.pos-1{color:#f5a623;}
-.pos-2{color:#9b9b9b;}
-.pos-3{color:#b87333;}
-
-.player-cell{font-weight:600;font-size:15px;}
-.player-cell .you-tag{font-size:10px;font-weight:600;background:rgba(0,113,227,0.1);color:var(--blue);padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;}
-
-.pts-cell{font-family:-apple-system,sans-serif;font-size:20px;font-weight:700;text-align:right;color:var(--text);}
-.played-cell{font-size:13px;color:var(--text-secondary);text-align:right;}
-
-.week-cols th,.week-cols td{text-align:center;font-size:12px;min-width:36px;}
-.week-score{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:600;}
-.week-score.high{background:rgba(52,199,89,0.15);color:#1a7f37;}
-.week-score.low{background:rgba(255,159,10,0.15);color:#b25000;}
-.week-score.zero{background:rgba(0,0,0,0.05);color:var(--text-tertiary);}
-.week-score.none{color:var(--text-tertiary);font-size:16px;}
-
-.no-league{padding:60px 28px;text-align:center;}
-.no-league-emoji{font-size:44px;display:block;margin-bottom:16px;}
-.no-league h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;}
-.no-league p{font-size:15px;color:var(--text-secondary);line-height:1.5;}
-
-/* SCORING KEY */
-.scoring-key{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;}
-.key-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);}
-.key-dot{width:10px;height:10px;border-radius:50%;}
-
-/* ADMIN */
-.admin-gate-wrap{max-width:360px;margin:60px auto;text-align:center;padding:0 20px;}
-.admin-gate-emoji{font-size:44px;display:block;margin-bottom:16px;}
-.admin-gate-wrap h2{font-size:28px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;}
-.admin-gate-wrap p{font-size:15px;color:var(--text-secondary);margin-bottom:24px;}
-.apple-field{width:100%;background:rgba(0,0,0,0.04);border:0.5px solid rgba(0,0,0,0.1);border-radius:var(--radius-xs);font-family:inherit;font-size:15px;color:var(--text);padding:12px 14px;outline:none;margin-bottom:10px;transition:all 0.2s;}
-.apple-field:focus{border-color:var(--blue);background:rgba(0,113,227,0.04);box-shadow:0 0 0 3px rgba(0,113,227,0.1);}
-.apple-field::placeholder{color:var(--text-tertiary);}
-.field-label{display:block;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:6px;}
-.admin-section{background:var(--surface);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border-radius:var(--radius);border:0.5px solid rgba(0,0,0,0.06);box-shadow:0 2px 8px rgba(0,0,0,0.05);overflow:hidden;margin-bottom:16px;}
-.admin-section-header{padding:18px 20px 14px;border-bottom:0.5px solid var(--separator);}
-.admin-section-title{font-size:13px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;}
-.admin-section-body{padding:16px 20px;}
-.admin-notice{background:rgba(0,113,227,0.06);border-radius:var(--radius-xs);padding:12px 14px;font-size:13px;color:#0058b0;line-height:1.5;margin-bottom:16px;}
-.admin-header-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
-.admin-header-row h2{font-size:26px;font-weight:700;letter-spacing:-0.02em;}
-.admin-header-row p{font-size:13px;color:var(--text-secondary);margin-top:2px;}
-.q-builder-row{border-bottom:0.5px solid var(--separator);padding:14px 0;}
-.q-builder-row:last-child{border-bottom:none;}
-.q-builder-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-.q-builder-num{font-size:13px;font-weight:600;color:var(--text-tertiary);width:20px;}
-.q-builder-label{font-size:13px;font-weight:500;color:var(--text);flex:1;}
-.q-remove-btn{background:none;border:none;color:var(--text-tertiary);cursor:pointer;font-size:18px;padding:2px 4px;transition:color 0.15s;}
-.q-remove-btn:hover{color:var(--red);}
-.q-builder-fields{display:flex;flex-direction:column;gap:6px;padding-left:30px;}
-.builder-input{width:100%;background:rgba(0,0,0,0.04);border:0.5px solid rgba(0,0,0,0.1);border-radius:var(--radius-xs);font-family:inherit;font-size:13px;color:var(--text);padding:9px 12px;outline:none;transition:all 0.2s;}
-.builder-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,0.1);}
-.builder-input.answer-f{border-color:rgba(52,199,89,0.4);}
-.builder-input.hint-f{border-color:rgba(255,159,10,0.4);}
-.builder-input.img-f{border-color:rgba(0,113,227,0.3);}
-.builder-input::placeholder{color:var(--text-tertiary);}
-.add-q-btn{width:100%;background:transparent;border:0.5px dashed rgba(0,0,0,0.2);border-radius:var(--radius-xs);color:var(--blue);font-family:inherit;font-size:14px;font-weight:500;padding:12px;cursor:pointer;transition:all 0.2s;margin-top:8px;}
-.add-q-btn:hover{background:rgba(0,113,227,0.04);}
-.title-field{width:100%;background:rgba(0,0,0,0.04);border:0.5px solid rgba(0,0,0,0.1);border-radius:var(--radius-xs);font-family:inherit;font-size:20px;font-weight:600;letter-spacing:-0.02em;color:var(--text);padding:12px 14px;outline:none;margin-bottom:20px;transition:all 0.2s;}
-.title-field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,0.1);}
-.title-field::placeholder{color:var(--text-tertiary);font-weight:400;font-size:17px;}
-.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
-.btn-row .apple-btn{flex:1;min-width:140px;}
-.error-msg{font-size:13px;color:var(--red);margin-top:8px;}
-.success-msg{font-size:13px;color:var(--green);margin-top:8px;font-weight:500;}
-
-/* ANIMATIONS */
-@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
-@keyframes fadeSlide{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-@keyframes popIn{0%{transform:scale(0);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
-#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;display:none;}
-
-/* LINK BUTTON */
-.link-btn{background:none;border:none;font-family:inherit;font-size:14px;font-weight:500;color:var(--blue);cursor:pointer;padding:8px 4px;}
-.link-btn:hover{text-decoration:underline;}
-.back-row{margin-bottom:12px;}
-
-/* PAST QUIZZES */
-.archive-head{padding:20px 20px 14px;border-bottom:0.5px solid var(--separator);}
-.archive-head h2{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px;}
-.archive-head p{font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;}
-.archive-head .name-field{margin-bottom:0;font-size:15px;padding:10px 14px;}
-.archive-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:none;border-bottom:0.5px solid var(--separator);font-family:inherit;padding:14px 20px;cursor:pointer;transition:background 0.15s;}
-.archive-item:last-child{border-bottom:none;}
-.archive-item:hover{background:rgba(0,0,0,0.03);}
-.archive-item.done{cursor:default;}
-.archive-item.done:hover{background:transparent;}
-.archive-main{flex:1;min-width:0;}
-.archive-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px;}
-.archive-meta{font-size:12px;color:var(--text-tertiary);}
-.archive-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:980px;flex-shrink:0;}
-.archive-tag.play{background:rgba(0,113,227,0.1);color:var(--blue);}
-.archive-tag.done{background:rgba(52,199,89,0.15);color:#1a7f37;}
-.archive-tag.live{background:rgba(0,0,0,0.06);color:var(--text-secondary);}
-.type-tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:#1d1d1f;color:#fff;margin-left:6px;vertical-align:middle;}
-
-/* TENABLE */
-.ten-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:12px;}
-.ten-count{font-size:28px;font-weight:700;letter-spacing:-0.03em;line-height:1;}
-.ten-count span{color:var(--text-tertiary);font-weight:400;}
-.ten-timer{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text);letter-spacing:-0.01em;}
-.ten-timer-label{font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-tertiary);text-align:right;}
-.ten-prompt{padding:20px 20px 6px;font-size:19px;font-weight:600;letter-spacing:-0.01em;line-height:1.35;text-align:center;}
-.ten-sub{padding:0 20px 16px;font-size:13px;color:var(--text-secondary);text-align:center;}
-.ten-board{display:flex;flex-direction:column;gap:6px;padding:0 20px 16px;}
-.ten-slot{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,0.04);border-radius:var(--radius-xs);padding:10px 14px;min-height:44px;transition:background 0.3s;}
-.ten-slot-num{font-size:13px;font-weight:700;color:var(--text-tertiary);width:20px;font-variant-numeric:tabular-nums;}
-.ten-slot-name{font-size:15px;font-weight:500;color:var(--text);flex:1;}
-.ten-slot-stat{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-tertiary);white-space:nowrap;}
-.ten-slot.found .ten-slot-stat{color:rgba(255,255,255,0.65);}
-.ten-builder-row .stat-f{width:120px;flex-shrink:0;}
-.ten-slot.found{background:#1d1d1f;animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);}
-.ten-slot.found .ten-slot-num{color:rgba(255,255,255,0.5);}
-.ten-slot.found .ten-slot-name{color:#fff;}
-.ten-slot.missed .ten-slot-name{color:var(--text-tertiary);}
-.ten-input-row{display:flex;gap:10px;padding:0 20px 8px;}
-.ten-input-row .q-input{font-size:16px;}
-.ten-input-row .apple-btn{width:auto;padding:10px 20px;}
-.ten-feedback{min-height:20px;padding:0 20px 12px;font-size:13px;color:var(--text-tertiary);}
-.ten-feedback.good{color:#1a7f37;font-weight:500;}
-.ten-feedback.bad{color:var(--red);}
-.ten-done-row{padding:4px 20px 20px;}
-.win-time{font-size:15px;color:var(--text-secondary);margin-bottom:8px;}
-
-/* ADMIN FORMAT TOGGLE */
-.seg{display:flex;background:rgba(0,0,0,0.05);border-radius:10px;padding:3px;gap:2px;margin-bottom:16px;}
-.seg button{flex:1;background:transparent;border:none;font-family:inherit;font-size:13px;font-weight:500;color:var(--text-secondary);padding:8px 10px;border-radius:8px;cursor:pointer;transition:all 0.2s;}
-.seg button.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.12);}
-.ten-builder-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
-.ten-builder-row .q-builder-num{flex-shrink:0;}
-
-@media(max-width:480px){.page{padding:32px 16px 60px;}.name-screen{padding:28px 20px;}.win-wrap{padding:28px 20px;}.win-score-display{font-size:64px;}.week-cols{display:none;}.ten-prompt{font-size:17px;}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}50%{transform:translateX(6px);}75%{transform:translateX(-3px);}}
+@keyframes pop{0%{transform:scale(0.85);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.pop{animation:pop .3s cubic-bezier(.34,1.56,.64,1);}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;display:none;}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
 </style>
 </head>
 <body>
-<canvas id="confetti-canvas"></canvas>
-<div class="page">
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="#" onclick="go('play');return false" aria-label="Papa New Quizzes, home">
+      <span class="brand-name">Papa New Quizzes</span>
+      <span class="brand-stripe" aria-hidden="true"><i style="background:var(--nufc)"></i><i style="background:var(--mufc)"></i><i style="background:var(--cfc)"></i></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" id="tab-play" onclick="go('play')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.6h-5L8 10z"/></svg>Play</button>
+      <button class="tab" id="tab-past" onclick="go('past')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Past</button>
+      <button class="tab" id="tab-league" onclick="go('league')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>League</button>
+    </nav>
+  </header>
 
-  <div class="top-nav">
-    <div class="nav-pill">
-      <button id="nav-play"   class="active" onclick="switchView('play')">⚽ Play</button>
-      <button id="nav-league"            onclick="switchView('league')">🏆 League</button>
-      <button id="nav-admin"             onclick="switchView('admin')">🔧 Admin</button>
-    </div>
-  </div>
+  <main id="view" aria-live="polite"></main>
 
-  <!-- PLAY -->
-  <div id="play-view">
-    <div class="header">
-      <div class="header-eyebrow">⚽ Weekly Football Quiz</div>
-      <h1>Papa New<br>Quizzes</h1>
-      <div class="header-sub" id="play-subtitle">Answer all questions to finish</div>
-      <div class="club-dots">
-        <div class="club-dot nufc"></div>
-        <div class="club-dot mufc"></div>
-        <div class="club-dot cfc"></div>
-      </div>
-    </div>
-    <div id="play-content"></div>
-  </div>
-
-  <!-- LEAGUE -->
-  <div id="league-view" style="display:none">
-    <div class="league-header">
-      <div class="header-eyebrow">🏆 Season Standings</div>
-      <h2>League Table</h2>
-      <p>3 pts per correct answer · 1 pt if hint used</p>
-      <p style="font-size:13px;margin-top:4px">Tenable weeks: 1 pt per answer · +5 for all 10 · quicker time wins a tie</p>
-    </div>
-    <div class="scoring-key">
-      <div class="key-item"><div class="key-dot" style="background:var(--green)"></div>3 pts - no hint</div>
-      <div class="key-item"><div class="key-dot" style="background:var(--gold)"></div>1 pt - hint used</div>
-    </div>
-    <div id="league-content"></div>
-  </div>
-
-  <!-- ADMIN -->
-  <div id="admin-view" style="display:none">
-    <div id="admin-gate">
-      <div class="admin-gate-wrap">
-        <span class="admin-gate-emoji">🔐</span>
-        <h2>Admin</h2>
-        <p>Enter your password to manage the quiz.</p>
-        <input class="apple-field" id="admin-pass-input" type="password" placeholder="Password" />
-        <div class="error-msg" id="pass-error" style="display:none">Incorrect password.</div>
-        <button class="apple-btn" style="margin-top:8px" onclick="unlockAdmin()">Continue</button>
-      </div>
-    </div>
-
-    <div id="admin-panel" style="display:none">
-      <div class="admin-header-row">
-        <div><h2>Admin</h2><p>Manage quiz &amp; league</p></div>
-        <button class="apple-btn apple-btn-secondary" style="width:auto;padding:8px 16px;font-size:13px" onclick="lockAdmin()">🔒 Lock</button>
-      </div>
-
-      <!-- Quiz section -->
-      <div class="admin-section">
-        <div class="admin-section-header"><div class="admin-section-title">⚽ This Week's Quiz</div></div>
-        <div class="admin-section-body">
-          <label class="field-label">Format</label>
-          <div class="seg">
-            <button id="fmt-standard" class="active" onclick="setFormat('standard')">⚽ Normal Quiz</button>
-            <button id="fmt-tenable" onclick="setFormat('tenable')">🔟 Tenable</button>
-          </div>
-          <label class="field-label">Week / Title</label>
-          <input class="title-field" id="quiz-title-input" placeholder="e.g. Week 4 · January Edition" oninput="saveLocalDraft()" />
-          <div id="standard-builder">
-            <div class="admin-notice">Add your questions. Each correct answer scores 3pts (no hint) or 1pt (hint used). Players must finish all questions to score.</div>
-            <div id="q-builder-list"></div>
-            <button class="add-q-btn" onclick="addBuilderRow()">⚽ Add Question</button>
-          </div>
-          <div id="tenable-builder" style="display:none">
-            <div class="admin-notice">Set one top 10 list. Players type answers until they find all 10 or press "I'm done". 1 pt per answer, +5 bonus for all 10. Their time is recorded and breaks ties.<br><br>For each answer you can add other accepted spellings, separated by commas (e.g. <em>Alan Shearer, Shearer</em>). Surnames and small typos are accepted automatically.<br><br>The number box is optional (e.g. <em>963 apps</em> or <em>74,197</em>). It doesn't affect the answer, it's revealed next to the name once it's found.</div>
-            <label class="field-label">The list</label>
-            <input class="title-field" id="ten-prompt-input" style="font-size:16px" placeholder="e.g. Top 10 all-time Premier League goalscorers" oninput="tenDraft.prompt=this.value;saveLocalDraft()" />
-            <label class="field-label">Answers (in order, 1 = top) · Number shown once guessed</label>
-            <div id="ten-builder-list"></div>
-            <input class="builder-input img-f" style="margin-top:10px" id="ten-img-input" placeholder="🖼 Image URL (optional)" oninput="tenDraft.imageUrl=this.value;saveLocalDraft()" />
-          </div>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="apple-btn" id="save-btn" onclick="saveQuizToSheet()">💾 Save & Go Live</button>
-        <button class="apple-btn apple-btn-secondary" onclick="clearBuilder()">🗑️ Clear Quiz</button>
-      </div>
-      <div class="error-msg"   id="save-error"   style="display:none"></div>
-      <div class="success-msg" id="save-success" style="display:none"></div>
-
-      <!-- League section -->
-      <div class="admin-section" style="margin-top:24px">
-        <div class="admin-section-header"><div class="admin-section-title">🏆 League Management</div></div>
-        <div class="admin-section-body">
-          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;line-height:1.6">Reset the league to start a new season. This permanently deletes all scores and closes last season's past quizzes. Use with caution.</p>
-          <button class="apple-btn apple-btn-danger" onclick="resetLeagueSeason()">🗑️ Reset League Season</button>
-          <div class="error-msg"   id="league-error"   style="display:none"></div>
-          <div class="success-msg" id="league-success" style="display:none"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <footer style="text-align:center;padding:40px 0 8px">
+    <button class="link" style="color:var(--text-2);font-size:13px" onclick="go('admin')">Admin</button>
+  </footer>
 </div>
 
 <script>
+// ── CONFIG ───────────────────────────────────────────────────
 var API_URL        = 'https://script.google.com/macros/s/AKfycbzmg2IY3AM6goOo1_vpF3DuB2OeFLohY9rWJz9db3bjRhIncfb--o3IkSdOz9PSrD24Bg/exec';
 var API_KEY        = 'pnq-secret-2025';
 var ADMIN_PASSWORD = 'gaffer';
-var DRAFT_KEY      = 'pnq_admin_draft';
+var DRAFT_KEY      = 'pnq_admin_draft_v3';
+var QUIZ_CACHE_KEY = 'pnq_quiz_cache';
+var PLAYER_KEY     = 'pnq_player_name';
+var TEN_BONUS      = 5;
 
-// ── API ───────────────────────────────────────────────────────
-async function api(action, body, retries) {
-  retries = retries || 0;
-  body = body || {};
-  body.action = action;
-  body.key = API_KEY;
-  try {
-    var res = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify(body),
-      headers: { 'Content-Type': 'text/plain' }
-    });
-    var data = await res.json();
-    return data;
-  } catch(e) {
-    // Retry once automatically before giving up
-    if (retries < 1) {
-      await new Promise(function(r){ setTimeout(r, 1500); });
-      return api(action, body, retries + 1);
-    }
+// Worldies distance tiers: obvious answers are tap-ins, obscure ones are worldies
+var TIERS = [
+  {name:'Tap-in',          yds:6,  pts:1},
+  {name:'Penalty spot',    yds:12, pts:2},
+  {name:'Edge of the box', yds:20, pts:3},
+  {name:'Long range',      yds:35, pts:4},
+  {name:'Worldie',         yds:50, pts:5}
+];
+
+var FORMATS = {
+  standard:{label:'Quiz',     long:'Weekly Quiz'},
+  tenable: {label:'Tenable',  long:'Tenable'},
+  worldies:{label:'Worldies', long:'Worldies'}
+};
+
+// ── API ──────────────────────────────────────────────────────
+async function api(action, body, retries){
+  retries = retries || 0; body = body || {};
+  body.action = action; body.key = API_KEY;
+  try{
+    var res = await fetch(API_URL,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'text/plain'}});
+    return await res.json();
+  }catch(e){
+    if(retries<1){await new Promise(function(r){setTimeout(r,1500);});return api(action,body,retries+1);}
     throw e;
   }
 }
 
-// ── NAV ───────────────────────────────────────────────────────
-function switchView(v) {
-  ['play','league','admin'].forEach(function(id){
-    document.getElementById(id+'-view').style.display = v===id ? 'block':'none';
-    document.getElementById('nav-'+id).classList.toggle('active', v===id);
-  });
-  if (v==='play')   renderPlay();
-  if (v==='league') renderLeague();
-  if (v==='admin')  renderAdminGate();
-}
+// ── UTILS ────────────────────────────────────────────────────
+function $(id){return document.getElementById(id);}
+function esc(s){if(s===null||s===undefined)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function titleCase(s){if(!s)return'';return String(s).replace(/(^|[\s\-])(\S)/g,function(m,a,c){return a+c.toUpperCase();});}
+function niceName(v){return String(v||'').trim().replace(/\b\w/g,function(c){return c.toUpperCase();});}
+function rememberedName(){try{return localStorage.getItem(PLAYER_KEY)||'';}catch(e){return'';}}
+function rememberName(n){try{localStorage.setItem(PLAYER_KEY,n);}catch(e){}}
+function fmtTime(s){s=Math.max(0,Math.round(Number(s)||0));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
+function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return'';return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});}
+function typeOf(q){return q&&FORMATS[q.type]?q.type:'standard';}
+function quizSize(q){if(!q)return 0;var t=typeOf(q);return t==='tenable'?(q.items||[]).length:(q.questions||[]).length;}
+function reduced(){return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function setView(html){var v=$('view');v.innerHTML=html;}
+function scrollTop(){window.scrollTo({top:0,behavior:reduced()?'auto':'smooth'});}
 
-// ── PLAY ──────────────────────────────────────────────────────
-var solvedArr=[], wrongCounts=[], hintUsed=[], currentQuiz=null, playerName='';
-var QUIZ_CACHE_KEY = 'pnq_quiz_cache';
-var checkedPlayedResult = null; // prefetched checkPlayed result
-
-async function renderPlay() {
-  stopTenTimer();
-  playingFromArchive = false;
-  var el = document.getElementById('play-content');
-
-  // Show cached quiz instantly if available, then refresh in background
-  var cached = null;
-  try {
-    var raw = localStorage.getItem(QUIZ_CACHE_KEY);
-    if (raw) cached = JSON.parse(raw);
-  } catch(e) {}
-
-  if (cached && quizSize(cached)) {
-    // Show name screen immediately from cache
-    showNameScreen(cached, el);
-    // Refresh in background silently
-    api('getQuiz').then(function(data){
-      if (data.quiz && quizSize(data.quiz)) {
-        try { localStorage.setItem(QUIZ_CACHE_KEY, JSON.stringify(data.quiz)); } catch(e) {}
-        // Only update if the quiz has changed
-        if (JSON.stringify(data.quiz) !== JSON.stringify(currentQuiz)) {
-          currentQuiz = data.quiz;
-        }
-      }
-    }).catch(function(){});
-  } else {
-    // No cache - show spinner and fetch
-    el.innerHTML = '<div class="glass-card"><div class="loading-state"><span class="spinner"></span>Loading quiz…</div></div>';
-    try {
-      var data = await api('getQuiz');
-      var quiz = data.quiz;
-      if (!quiz || !quizSize(quiz)) {
-        el.innerHTML = '<div class="glass-card"><div class="no-quiz"><span class="no-quiz-emoji">⏳</span><h2>No Quiz Yet</h2><p>The gaffer hasn\'t set this week\'s quiz yet. Check back soon!</p><button class="link-btn" style="margin-top:12px" onclick="renderArchive()">📚 Play past quizzes</button></div></div>';
-        return;
-      }
-      try { localStorage.setItem(QUIZ_CACHE_KEY, JSON.stringify(quiz)); } catch(e) {}
-      showNameScreen(quiz, el);
-    } catch(e) {
-      el.innerHTML='<div class="glass-card"><div class="no-quiz"><span class="no-quiz-emoji">📶</span><h2>Couldn\'t Load Quiz</h2><p style="margin-bottom:20px">This is usually a temporary blip. Give it a second and try again.</p><button class="apple-btn" onclick="renderPlay()" style="max-width:200px;margin:0 auto">↻ Try Again</button></div></div>';
-    }
-  }
-}
-
-var PLAYER_KEY = 'pnq_player_name';
-var playingFromArchive = false;
-function rememberedName(){ try { return localStorage.getItem(PLAYER_KEY)||''; } catch(e){ return ''; } }
-function rememberName(n){ try { localStorage.setItem(PLAYER_KEY,n); } catch(e){} }
-function niceName(v){ return String(v||'').trim().replace(/\b\w/g,function(c){return c.toUpperCase();}); }
-function isTenable(q){ return q && q.type==='tenable'; }
-function quizSize(q){ return isTenable(q) ? (q.items||[]).length : (q.questions||[]).length; }
-
-function showNameScreen(quiz, el, fromArchive) {
-  currentQuiz = quiz;
-  playingFromArchive = !!fromArchive;
-  checkedPlayedResult = null;
-  if (quiz.title) document.getElementById('play-subtitle').textContent = quiz.title;
-
-  var desc = isTenable(quiz)
-    ? 'Tenable · name all 10 · 1 pt per answer, +5 for all 10 · you\'re against the clock'
-    : quiz.questions.length+' questions · 3 pts per answer · 1 pt if you need a hint';
-  var heading = (fromArchive ? '' : '') + esc(quiz.title||(isTenable(quiz)?'This Week\'s Tenable':'This Week\'s Quiz'));
-  var saved = rememberedName();
-
-  el.innerHTML =
-    (fromArchive ? '<div class="back-row"><button class="link-btn" onclick="renderArchive()">← Past quizzes</button></div>' : '')+
-    '<div class="glass-card" id="name-card"><div class="name-screen">'+
-    '<span class="name-screen-emoji">'+(isTenable(quiz)?'🔟':'⚽')+'</span>'+
-    '<h2>'+heading+'</h2>'+
-    '<p>'+desc+'</p>'+
-    '<p style="font-size:12px;background:rgba(255,159,10,0.1);border:0.5px solid rgba(255,159,10,0.3);border-radius:8px;padding:10px 14px;color:#b25000;margin-bottom:20px;line-height:1.6"><strong>⚠️ Important:</strong> Use the same name every week so your scores add up correctly on the league table. Even a small difference (e.g. "Dan" vs "Danny") will create a separate entry.</p>'+
-    '<input class="name-field" id="name-input" type="text" placeholder="Your name" maxlength="20" autocomplete="off" value="'+esc(saved)+'" />'+
-    '<button class="apple-btn" id="start-btn" onclick="startQuiz()">'+(isTenable(quiz)?'Start the Clock →':'Start Quiz →')+'</button>'+
-    '</div></div>'+
-    (fromArchive ? '' : '<div style="text-align:center;margin-top:16px"><button class="link-btn" onclick="renderArchive()">📚 Missed a week? Play past quizzes</button></div>');
-
-  // Prefetch checkPlayed in background as soon as name is typed
-  setTimeout(function(){
-    var ni=document.getElementById('name-input');
-    if(!ni) return;
-    ni.focus();
-    ni.addEventListener('keydown',function(e){if(e.key==='Enter')startQuiz();});
-    var prefetchTimer=null;
-    function prefetch(){
-      checkedPlayedResult=null;
-      var val=ni.value.trim();
-      if(val.length<2) return;
-      var name=niceName(val);
-      api('checkPlayed',{player:name,week:quiz.title||'Unknown Week'}).then(function(r){
-        if(niceName(ni.value)===name){ r._name=name; checkedPlayedResult=r; }
-      }).catch(function(){});
-    }
-    ni.addEventListener('input', function(){
-      clearTimeout(prefetchTimer);
-      checkedPlayedResult=null;
-      // Debounce - wait 600ms after they stop typing then prefetch
-      prefetchTimer=setTimeout(prefetch,600);
-    });
-    if(saved) prefetch();
-  },100);
-}
-
-function startQuiz() {
-  var ni=document.getElementById('name-input'),val=ni?ni.value.trim():'';
-  if(!val){if(ni)ni.classList.add('error');return;}
-  playerName=niceName(val);
-  rememberName(playerName);
-  var quiz=currentQuiz;
-  var week=quiz.title||'Unknown Week';
-
-  var btn=document.getElementById('start-btn');
-
-  function handlePlayedResult(data) {
-    if(data && data.played){
-      var el=document.getElementById('play-content');
-      var timeLine = (data.timeSeconds!==null && data.timeSeconds!==undefined) ? ' in <strong>'+fmtTime(data.timeSeconds)+'</strong>' : '';
-      el.innerHTML='<div class="glass-card"><div class="name-screen">'+
-        '<span class="name-screen-emoji">✅</span>'+
-        '<h2>Already Played!</h2>'+
-        '<p style="margin-bottom:8px">You\'ve already completed <strong>'+esc(week)+'</strong>, '+esc(playerName)+'.</p>'+
-        '<p style="margin-bottom:24px;color:var(--text-secondary);font-size:14px">Your score of <strong>'+data.score+' pts</strong>'+timeLine+' has been saved to the league.</p>'+
-        '<button class="apple-btn" onclick="switchView(\'league\')" style="margin-bottom:10px">🏆 See League Table</button>'+
-        '<button class="apple-btn apple-btn-secondary" onclick="renderArchive()">📚 Play past quizzes</button>'+
-      '</div></div>';
-      return;
-    }
-    if(isTenable(quiz)) beginTenable(quiz); else beginQuiz(quiz);
-  }
-
-  if(checkedPlayedResult !== null && checkedPlayedResult._name===playerName) {
-    // Already have the answer - instant
-    handlePlayedResult(checkedPlayedResult);
-  } else {
-    // Still fetching - show brief loading state
-    if(btn){btn.textContent='Checking…';btn.disabled=true;}
-    api('checkPlayed',{player:playerName,week:week}).then(function(data){
-      handlePlayedResult(data);
-    }).catch(function(){
-      handlePlayedResult(null);
-    });
-  }
-}
-
-// ── PAST QUIZZES ──────────────────────────────────────────────
-async function renderArchive(){
-  stopTenTimer();
-  document.getElementById('play-subtitle').textContent='Catch up on any week you missed';
-  var el=document.getElementById('play-content');
-  var saved=rememberedName();
-  el.innerHTML=
-    '<div class="back-row"><button class="link-btn" onclick="renderPlay()">← This week\'s quiz</button></div>'+
-    '<div class="glass-card">'+
-      '<div class="archive-head"><h2>📚 Past Quizzes</h2>'+
-        '<p>Play any week you missed. Scores count in full towards the league.</p>'+
-        '<input class="name-field" id="archive-name" type="text" placeholder="Your name (to see what you\'ve played)" maxlength="20" autocomplete="off" value="'+esc(saved)+'" />'+
-      '</div>'+
-      '<div id="archive-list"><div class="loading-state"><span class="spinner"></span>Loading past quizzes…</div></div>'+
-    '</div>';
-  var ni=document.getElementById('archive-name');
-  var t=null;
-  ni.addEventListener('input',function(){clearTimeout(t);t=setTimeout(loadArchiveList,600);});
-  ni.addEventListener('keydown',function(e){if(e.key==='Enter'){clearTimeout(t);loadArchiveList();}});
-  loadArchiveList();
-}
-
-var archiveCache=[];
-async function loadArchiveList(){
-  var list=document.getElementById('archive-list');if(!list)return;
-  var ni=document.getElementById('archive-name');
-  var name=ni?niceName(ni.value):'';
-  if(name.length>=2){ rememberName(name); playerName=name; }
-  try{
-    var data=await api('getArchive',{player:name.length>=2?name:''});
-    if(!document.getElementById('archive-list'))return;
-    var qs=(data.quizzes||[]);
-    archiveCache=qs;
-    if(!qs.length){
-      list.innerHTML='<div class="no-quiz" style="padding:40px 20px"><span class="no-quiz-emoji">🗂️</span><h2>Nothing here yet</h2><p>Past quizzes will appear here once the next one goes live.</p></div>';
-      return;
-    }
-    list.innerHTML=qs.map(function(q,i){
-      var meta=(q.type==='tenable'?'Top 10 list':q.count+' questions')+(q.savedAt?' · '+fmtDate(q.savedAt):'');
-      var typeTag=q.type==='tenable'?'<span class="type-tag">Tenable</span>':'';
-      var tag, cls='archive-item';
-      if(q.played){
-        cls+=' done';
-        tag='<span class="archive-tag done">✓ '+q.score+' pts'+(q.timeSeconds!==null&&q.timeSeconds!==undefined?' · '+fmtTime(q.timeSeconds):'')+'</span>';
-      } else if(q.isCurrent){
-        tag='<span class="archive-tag live">This week</span>';
-      } else {
-        tag='<span class="archive-tag play">Play →</span>';
-      }
-      var click=q.played?'':' onclick="openArchived('+i+')"';
-      return '<button class="'+cls+'"'+click+'><div class="archive-main"><div class="archive-title">'+esc(q.title||'Untitled')+typeTag+'</div><div class="archive-meta">'+meta+'</div></div>'+tag+'</button>';
-    }).join('');
-  }catch(e){
-    list.innerHTML='<div class="no-quiz" style="padding:40px 20px"><span class="no-quiz-emoji">📶</span><h2>Couldn\'t Load</h2><p style="margin-bottom:20px">Give it a second and try again.</p><button class="apple-btn" onclick="loadArchiveList()" style="max-width:200px;margin:0 auto">↻ Try Again</button></div>';
-  }
-}
-
-async function openArchived(i){
-  var item=archiveCache[i];if(!item)return;
-  if(item.isCurrent){renderPlay();return;}
-  var el=document.getElementById('play-content');
-  el.innerHTML='<div class="glass-card"><div class="loading-state"><span class="spinner"></span>Loading quiz…</div></div>';
-  try{
-    var data=await api('getArchivedQuiz',{id:item.id});
-    if(!data.quiz||!quizSize(data.quiz))throw new Error('missing');
-    showNameScreen(data.quiz,el,true);
-  }catch(e){
-    el.innerHTML='<div class="back-row"><button class="link-btn" onclick="renderArchive()">← Past quizzes</button></div><div class="glass-card"><div class="no-quiz"><span class="no-quiz-emoji">📶</span><h2>Couldn\'t Load Quiz</h2><p>Give it a second and try again.</p></div></div>';
-  }
-}
-
-function fmtDate(iso){
-  var d=new Date(iso);if(isNaN(d))return'';
-  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-}
-function fmtTime(s){
-  s=Math.max(0,Math.round(Number(s)||0));
-  var m=Math.floor(s/60),r=s%60;
-  return m+':'+(r<10?'0':'')+r;
-}
-
-function beginQuiz(quiz) {
-  solvedArr  =new Array(quiz.questions.length).fill(false);
-  wrongCounts=new Array(quiz.questions.length).fill(0);
-  hintUsed   =new Array(quiz.questions.length).fill(false);
-
-  var nc=document.getElementById('name-card');if(nc)nc.remove();
-  var el=document.getElementById('play-content');
-
-  var scoreBar='<div class="glass-card" style="margin-bottom:2px">'+
-    '<div class="score-bar">'+
-      '<div class="score-fraction" id="sn">0<span>/'+quiz.questions.length+'</span></div>'+
-      '<div class="progress-wrap"><div class="progress-track"><div class="progress-fill" id="pf" style="width:0%"></div></div></div>'+
-      '<div class="pct-label" id="pct">⚽ 0%</div>'+
-    '</div></div>';
-
-  var qDiv=document.createElement('div');
-  qDiv.innerHTML=scoreBar;
-  var qc=document.createElement('div');
-  qc.className='questions';qc.id='qc';
-  qDiv.appendChild(qc);
-  el.innerHTML='';
-  el.appendChild(qDiv);
-
-  var wsDiv=document.createElement('div');wsDiv.id='ws';el.appendChild(wsDiv);
-
-  for(var i=0;i<quiz.questions.length;i++){
-    (function(idx){
-      var q=quiz.questions[idx];
-      var card=document.createElement('div');
-      card.className='q-card';card.id='card'+idx;
-      var imgHtml=q.imageUrl&&q.imageUrl.trim()?'<img class="q-img" src="'+esc(q.imageUrl)+'" alt="" onerror="this.style.display=\'none\'" />':'';
-      card.innerHTML=imgHtml+
-        '<div class="q-row">'+
-          '<div class="q-num">'+(idx+1)+'</div>'+
-          '<div class="q-text">'+esc(q.question)+'</div>'+
-          '<div class="q-score-badge" id="sb'+idx+'"></div>'+
-        '</div>'+
-        '<div class="q-answer-row">'+
-          '<input class="q-input" id="inp'+idx+'" type="text" placeholder="Answer…" autocomplete="off" spellcheck="false" />'+
-          '<div class="q-checkmark">✓</div>'+
-        '</div>'+
-        (q.hint?'<div class="q-hint" id="hint'+idx+'"><div class="q-hint-label">💡 Hint</div>'+esc(q.hint)+'</div>':'')+
-        '<div class="q-wrong" id="wc'+idx+'"></div>';
-      qc.appendChild(card);
-      var inp=document.getElementById('inp'+idx);
-      inp.addEventListener('keydown',function(e){if(e.key==='Enter')checkAnswer(idx);});
-      inp.addEventListener('blur',function(){checkAnswer(idx);});
-    })(i);
-  }
-}
-
-function checkAnswer(i) {
-  var quiz=currentQuiz;
-  if(!quiz||solvedArr[i])return;
-  var inp=document.getElementById('inp'+i);
-  if(!inp)return;
-  var val=inp.value.trim();
-  if(!val)return;
-
-  var accepted=quiz.questions[i].answers.map(function(a){return a.trim().toLowerCase();}).filter(Boolean);
-  // Case-insensitive partial match - 'shearer' matches 'Alan Shearer' and vice versa
-  var correct=accepted.some(function(a){
-    var v=val.toLowerCase(), ac=a.toLowerCase();
-    return v===ac || v.indexOf(ac)>=0 || ac.indexOf(v)>=0;
-  });
-
-  if(correct){
-    solvedArr[i]=true;
-    var pts=hintUsed[i]?1:3;
-    inp.value=titleCase(quiz.questions[i].answers[0]);
-    inp.classList.add('correct');inp.disabled=true;
-    var card=document.getElementById('card'+i);
-    card.classList.add('solved');
-    var sb=document.getElementById('sb'+i);
-    if(sb){sb.textContent=pts===3?'+3 pts':'+1 pt';sb.className='q-score-badge '+(pts===3?'pts3':'pts1');}
-    var hint=document.getElementById('hint'+i);if(hint)hint.classList.remove('show');
-    var wc=document.getElementById('wc'+i);if(wc){wc.classList.remove('show');wc.textContent='';}
-
-    var count=solvedArr.filter(Boolean).length;
-    var pct=Math.round(count/quiz.questions.length*100);
-    document.getElementById('sn').innerHTML=count+'<span>/'+quiz.questions.length+'</span>';
-    document.getElementById('pf').style.width=pct+'%';
-    document.getElementById('pct').textContent=(pct===100?'🏆':'⚽')+' '+pct+'%';
-
-    if(count===quiz.questions.length) setTimeout(function(){showWin(quiz);},400);
-  } else {
-    wrongCounts[i]++;
-    inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');
-    setTimeout(function(){inp.classList.remove('shake');},400);
-    inp.value='';inp.focus();
-
-    // Show hint after 3 wrong
-    if(wrongCounts[i]>=3&&quiz.questions[i].hint&&!hintUsed[i]){
-      hintUsed[i]=true;
-      var hint=document.getElementById('hint'+i);if(hint)hint.classList.add('show');
-    }
-    if(wrongCounts[i]>=2&&!hintUsed[i]){
-      var wc=document.getElementById('wc'+i);
-      if(wc){wc.classList.add('show');var rem=3-wrongCounts[i];wc.textContent=rem>0?(rem+' more wrong answer'+(rem===1?'':'s')+' until hint'):'';}
-    }
-  }
-}
-
-async function showWin(quiz) {
-  // Calculate total points
-  var totalPts=0;
-  for(var i=0;i<quiz.questions.length;i++) totalPts+=solvedArr[i]?(hintUsed[i]?1:3):0;
-  var maxPts=quiz.questions.length*3;
-  var pct=Math.round(totalPts/maxPts*100);
-  var verdict,emoji;
-  if(pct===100){verdict='World Class';emoji='🌟';}
-  else if(pct>=80){verdict='Cracking Display';emoji='🔥';}
-  else if(pct>=60){verdict='Solid Performance';emoji='👍';}
-  else if(pct>=40){verdict='Needs Work';emoji='😅';}
-  else{verdict='Back to Training';emoji='😬';}
-
-  // Submit score to Google Sheets
-  var week=quiz.title||'Unknown Week';
-  var hintsCount=hintUsed.filter(Boolean).length;
-  try { await api('submitScore',{player:playerName,week:week,score:totalPts,hintsUsed:hintsCount}); }
-  catch(e){}
-
-  // Dot grid
-  var dots='';
-  for(var i=0;i<quiz.questions.length;i++){
-    var cls=solvedArr[i]?(hintUsed[i]?'pts1':'pts3'):'no';
-    dots+='<div class="rc-dot '+cls+'">'+(i+1)+'</div>';
-  }
-
-  var ws=document.getElementById('ws');
-  ws.innerHTML=
-    '<div class="glass-card" style="margin-top:16px"><div class="win-wrap">'+
-      '<div class="win-name">'+(playerName?esc(playerName):'')+'</div>'+
-      '<div class="win-score-display">'+totalPts+'</div>'+
-      '<div class="win-total">out of '+maxPts+' points</div>'+
-      '<div class="win-verdict">'+emoji+' '+verdict+'</div>'+
-      '<div class="win-points-badge">🏆 '+totalPts+' pts added to league</div>'+
-      '<div class="win-actions">'+
-        '<button class="apple-btn" onclick="toggleResultsCard()">📸 Results Card</button>'+
-        '<button class="apple-btn apple-btn-secondary" onclick="switchView(\'league\')">🏆 See League</button>'+
-      '</div>'+
-      '<div style="margin:-20px 0 24px"><button class="link-btn" onclick="renderArchive()">📚 Play another past quiz</button></div>'+
-      '<div class="results-card" id="results-card">'+
-        '<div style="height:3px;background:linear-gradient(90deg,#241f20 0%,#241f20 33.3%,#DA291C 33.3%,#DA291C 66.6%,#034694 66.6%,#034694 100%);margin:-28px -28px 20px;"></div>'+
-        '<div class="rc-title">Papa New Quizzes</div>'+
-        (quiz.title?'<div class="rc-week">'+esc(quiz.title)+'</div>':'')+
-        (playerName?'<div class="rc-name">'+esc(playerName)+'</div>':'')+
-        '<div class="rc-score">'+totalPts+'</div>'+
-        '<div class="rc-points">out of '+maxPts+' pts</div>'+
-        '<div class="rc-verdict">'+emoji+' '+verdict+'</div>'+
-        '<div class="rc-dots">'+dots+'</div>'+
-        '<div class="rc-footer">📱 Screenshot &amp; share · papanewquizzes.com</div>'+
-      '</div>'+
-    '</div></div>'+
-    buildReview(quiz);
-
-  ws.scrollIntoView({behavior:'smooth',block:'start'});
-  launchConfetti();
-}
-
-function toggleResultsCard(){
-  var card=document.getElementById('results-card');
-  var btn=document.querySelector('.win-actions .apple-btn');
-  if(!card)return;
-  var vis=card.classList.contains('visible');
-  if(vis){card.classList.remove('visible');if(btn)btn.textContent='📸 Results Card';}
-  else{card.classList.add('visible');if(btn)btn.textContent='✕ Hide Card';setTimeout(function(){card.scrollIntoView({behavior:'smooth',block:'center'});},50);}
-}
-
-function buildReview(quiz){
-  var html='<div class="review-section glass-card" style="margin-top:2px"><div style="padding:16px 20px 0"><div class="review-label">📋 Answers</div></div>';
-  for(var i=0;i<quiz.questions.length;i++){
-    var pts=solvedArr[i]?(hintUsed[i]?1:3):0;
-    var cls=pts===3?'pts3':pts===1?'pts1':'';
-    var badgeCls=pts===3?'pts3-badge':pts===1?'pts1-badge':'pts0-badge';
-    var badgeTxt=pts===3?'+3 pts':pts===1?'+1 pt':'0 pts';
-    html+='<div class="review-item '+cls+'">'+
-      '<div class="review-num">'+(i+1)+'</div>'+
-      '<div class="review-body"><div class="review-q">'+esc(quiz.questions[i].question)+'</div>'+
-      '<div class="review-a">'+(pts>0?'✓ ':'✗ ')+esc(titleCase(quiz.questions[i].answers[0]))+'</div></div>'+
-      '<div class="review-pts '+badgeCls+'">'+badgeTxt+'</div>'+
-    '</div>';
-  }
-  return html+'</div>';
-}
-
-// ── TENABLE ───────────────────────────────────────────────────
-var tenFound=[], tenStart=0, tenTimer=null, tenWrong=0, tenFinished=false, TEN_BONUS=5;
-
+// ── ANSWER MATCHING (shared by Tenable and Worldies) ─────────
 function normAns(s){
   return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
     .replace(/&/g,' and ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 }
 function editDist(a,b){
-  if(a===b)return 0;
-  var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
-  var i,j;
-  // Damerau-Levenshtein (optimal string alignment): swapped letters count as one slip
-  var d=[];for(i=0;i<=m;i++){d[i]=[i];}for(j=0;j<=n;j++)d[0][j]=j;
+  if(a===b)return 0;var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  var d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=0;j<=n;j++)d[0][j]=j;
   for(i=1;i<=m;i++)for(j=1;j<=n;j++){
-    var c=a[i-1]===b[j-1]?0:1;
-    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
     if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
   }
   return d[m][n];
 }
-function typoOk(guess,target){
-  if(guess.length<4||target.length<4)return guess===target;
-  var allowed=target.length>=9?2:1;
-  return editDist(guess,target)<=allowed;
+function typoOk(g,t){if(g.length<4||t.length<4)return g===t;return editDist(g,t)<=(t.length>=9?2:1);}
+var GENERIC={stadium:1,park:1,road:1,lane:1,ground:1,arena:1,field:1,city:1,united:1,town:1,the:1,fc:1,afc:1,rovers:1,athletic:1,wanderers:1,county:1,albion:1,villa:1,hotspur:1};
+function sharedLastWords(entries){
+  var c={};entries.forEach(function(alts){var seen={};alts.forEach(function(a){var w=normAns(a).split(' ');var l=w[w.length-1];if(l&&!seen[l]){seen[l]=1;c[l]=(c[l]||0)+1;}});});
+  var s={};for(var k in c)if(c[k]>1)s[k]=1;return s;
 }
-// Score how well a guess matches one list item: 2 = full answer, 1 = surname only, 0 = no match
-// Last words that shouldn't count on their own (e.g. "Stadium" in a list of grounds)
-var TEN_GENERIC={stadium:1,park:1,road:1,lane:1,ground:1,arena:1,field:1,city:1,united:1,town:1,the:1,fc:1};
-function tenSharedLastWords(items){
-  var count={};
-  items.forEach(function(it){
-    var seen={};
-    (it.answers||[]).forEach(function(a){var w=normAns(a).split(' ');var l=w[w.length-1];if(l&&!seen[l]){seen[l]=1;count[l]=(count[l]||0)+1;}});
-  });
-  var shared={};for(var k in count)if(count[k]>1)shared[k]=1;
-  return shared;
-}
-function tenMatch(guess,item,shared){
-  shared=shared||{};
-  var g=normAns(guess);if(g.length<2)return 0;
-  var best=0;
-  (item.answers||[]).forEach(function(a){
+// 2 = full match, 1 = surname / last word only, 0 = none
+function matchScore(guess,alts,shared){
+  var g=normAns(guess);if(g.length<2)return 0;var best=0;
+  alts.forEach(function(a){
     var t=normAns(a);if(!t)return;
     if(g===t||typoOk(g,t)){best=2;return;}
-    var words=t.split(' ');
-    if(words.length>1){
-      var last=words[words.length-1];
-      if(TEN_GENERIC[last]||shared[last])return;
-      if(last.length>=3&&(g===last||typoOk(g,last)))best=Math.max(best,1);
-      // Different first name but right surname (e.g. "Andy Cole" for "Andrew Cole")
-      var gw=g.split(' ');
-      if(gw.length>1){var gl=gw[gw.length-1];if(last.length>=3&&(gl===last||typoOk(gl,last)))best=Math.max(best,1);}
+    var w=t.split(' ');
+    if(w.length>1){
+      var last=w[w.length-1];
+      if(GENERIC[last]||shared[last]||last.length<3)return;
+      var gw=g.split(' '),gl=gw[gw.length-1];
+      // "Shearer" counts; so does "Andy Cole" for "Andrew Cole" (same last word, first word starts the same),
+      // but "Atletico Madrid" does not count for "Real Madrid"
+      if(g===last||typoOk(g,last)||(gw.length>1&&(gl===last||typoOk(gl,last))&&gw[0][0]===w[0][0]))best=Math.max(best,1);
     }
   });
   return best;
 }
-function tenFindItem(guess,items){
-  // Prefer an exact full-name match; otherwise first unfound surname match
-  var full=-1,partial=-1,alreadyFull=-1,alreadyPartial=-1;
-  var shared=tenSharedLastWords(items);
-  items.forEach(function(it,i){
-    var m=tenMatch(guess,it,shared);
-    if(!m)return;
-    if(tenFound[i]){ if(m===2&&alreadyFull<0)alreadyFull=i; else if(alreadyPartial<0)alreadyPartial=i; return; }
-    if(m===2&&full<0)full=i; else if(m===1&&partial<0)partial=i;
+// entries: array of alt-arrays; found: optional bool array. Returns {idx} | {already:true} | {}
+function findEntry(guess,entries,found){
+  found=found||[];var shared=sharedLastWords(entries);
+  var full=-1,part=-1,already=false;
+  entries.forEach(function(alts,i){
+    var m=matchScore(guess,alts,shared);if(!m)return;
+    if(found[i]){already=true;return;}
+    if(m===2&&full<0)full=i;else if(m===1&&part<0)part=i;
   });
-  if(full>=0)return{idx:full};
-  if(partial>=0)return{idx:partial};
-  if(alreadyFull>=0||alreadyPartial>=0)return{already:true};
-  return{};
+  if(full>=0)return{idx:full};if(part>=0)return{idx:part};if(already)return{already:true};return{};
 }
 
-function stopTenTimer(){ if(tenTimer){clearInterval(tenTimer);tenTimer=null;} }
-function tenElapsed(){ return Math.round((Date.now()-tenStart)/1000); }
-
-function beginTenable(quiz){
-  var items=quiz.items||[];
-  tenFound=new Array(items.length).fill(false);
-  tenWrong=0; tenFinished=false;
-  var el=document.getElementById('play-content');
-  var slots='';
-  for(var i=0;i<items.length;i++){
-    slots+='<div class="ten-slot" id="ts'+i+'"><div class="ten-slot-num">'+(i+1)+'</div><div class="ten-slot-name" id="tsn'+i+'"></div><div class="ten-slot-stat" id="tss'+i+'"></div></div>';
-  }
-  el.innerHTML=
-    '<div class="glass-card" style="margin-bottom:2px">'+
-      '<div class="ten-top">'+
-        '<div class="ten-count" id="ten-count">0<span>/'+items.length+'</span></div>'+
-        '<div><div class="ten-timer-label">Time</div><div class="ten-timer" id="ten-timer">0:00</div></div>'+
-      '</div>'+
-    '</div>'+
-    '<div class="glass-card">'+
-      (quiz.imageUrl?'<img class="q-img" style="border-radius:0;margin:0" src="'+esc(quiz.imageUrl)+'" alt="" onerror="this.style.display=\'none\'" />':'')+
-      '<div class="ten-prompt">'+esc(quiz.prompt||quiz.title||'Name the top 10')+'</div>'+
-      '<div class="ten-sub">Type an answer and press Enter. Surnames are fine.</div>'+
-      '<div class="ten-board">'+slots+'</div>'+
-      '<div class="ten-input-row">'+
-        '<input class="q-input" id="ten-input" type="text" placeholder="Your answer…" autocomplete="off" spellcheck="false" />'+
-        '<button class="apple-btn" onclick="tenGuess()">Go</button>'+
-      '</div>'+
-      '<div class="ten-feedback" id="ten-feedback"></div>'+
-      '<div class="ten-done-row"><button class="apple-btn apple-btn-secondary" id="ten-done-btn" onclick="tenGiveUp()">I\'m done</button></div>'+
-    '</div>'+
-    '<div id="ws"></div>';
-
-  var inp=document.getElementById('ten-input');
-  inp.addEventListener('keydown',function(e){if(e.key==='Enter')tenGuess();});
-  inp.focus();
-  stopTenTimer();
-  tenStart=Date.now();
-  tenTimer=setInterval(function(){
-    var t=document.getElementById('ten-timer');
-    if(!t){stopTenTimer();return;}
-    t.textContent=fmtTime(tenElapsed());
-  },250);
+// ── NAV ──────────────────────────────────────────────────────
+var currentView='play', stopActive=function(){};
+function go(v){
+  stopActive();stopActive=function(){};
+  currentView=v;
+  ['play','past','league'].forEach(function(t){var b=$('tab-'+t);if(v===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(v==='play')renderHome();
+  else if(v==='past')renderPast();
+  else if(v==='league')renderLeague();
+  else if(v==='admin')renderAdmin();
+  scrollTop();
 }
 
-function tenGuess(){
-  if(tenFinished)return;
-  var quiz=currentQuiz, items=quiz.items||[];
-  var inp=document.getElementById('ten-input'), fb=document.getElementById('ten-feedback');
-  var val=inp.value.trim(); if(!val)return;
-  var r=tenFindItem(val,items);
-  inp.value=''; inp.focus();
-  if(r.idx!==undefined){
-    tenFound[r.idx]=true;
-    var slot=document.getElementById('ts'+r.idx);
-    slot.classList.add('found');
-    document.getElementById('tsn'+r.idx).textContent=titleCase(items[r.idx].answers[0]);
-    document.getElementById('tss'+r.idx).textContent=items[r.idx].stat||'';
-    var count=tenFound.filter(Boolean).length;
-    document.getElementById('ten-count').innerHTML=count+'<span>/'+items.length+'</span>';
-    fb.className='ten-feedback good';
-    fb.textContent='✓ '+titleCase(items[r.idx].answers[0])+' is number '+(r.idx+1)+(items[r.idx].stat?' ('+items[r.idx].stat+')':'');
-    if(count===items.length) finishTenable(true);
-  } else if(r.already){
-    fb.className='ten-feedback';
-    fb.textContent='You\'ve already got that one';
-  } else {
-    tenWrong++;
-    inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');
-    setTimeout(function(){inp.classList.remove('shake');},400);
-    fb.className='ten-feedback bad';
-    fb.textContent='✗ "'+val+'" isn\'t on the list';
-  }
-}
+// ── HOME / GAME CARD ─────────────────────────────────────────
+var currentQuiz=null, playerName='', fromArchive=false;
 
-function tenGiveUp(){
-  if(tenFinished)return;
-  var left=tenFound.filter(function(f){return!f;}).length;
-  if(!confirm('Finish now? You still have '+left+' to find. Your score will be locked in.'))return;
-  finishTenable(false);
-}
+function loadingCard(t){return '<div class="card"><div class="loading"><span class="spin" aria-hidden="true"></span>'+esc(t)+'</div></div>';}
 
-async function finishTenable(allFound){
-  tenFinished=true;
-  stopTenTimer();
-  var secs=tenElapsed();
-  var quiz=currentQuiz, items=quiz.items||[];
-  var count=tenFound.filter(Boolean).length;
-  var bonus=count===items.length&&items.length>0?TEN_BONUS:0;
-  var totalPts=count+bonus;
-  var maxPts=items.length+TEN_BONUS;
-
-  // Reveal the missed answers
-  for(var i=0;i<items.length;i++){
-    if(!tenFound[i]){
-      document.getElementById('ts'+i).classList.add('missed');
-      document.getElementById('tsn'+i).textContent=titleCase(items[i].answers[0]);
-      document.getElementById('tss'+i).textContent=items[i].stat||'';
-    }
-  }
-  var inputRow=document.querySelector('.ten-input-row');if(inputRow)inputRow.style.display='none';
-  var doneRow=document.querySelector('.ten-done-row');if(doneRow)doneRow.style.display='none';
-  var fb=document.getElementById('ten-feedback');if(fb){fb.className='ten-feedback';fb.textContent='';}
-  document.getElementById('ten-timer').textContent=fmtTime(secs);
-
-  var verdict,emoji;
-  if(count===items.length){verdict='Tenable!';emoji='🌟';}
-  else if(count>=8){verdict='Cracking Display';emoji='🔥';}
-  else if(count>=6){verdict='Solid Performance';emoji='👍';}
-  else if(count>=4){verdict='Needs Work';emoji='😅';}
-  else{verdict='Back to Training';emoji='😬';}
-
-  var week=quiz.title||'Unknown Week';
-  try { await api('submitScore',{player:playerName,week:week,score:totalPts,hintsUsed:0,timeSeconds:secs}); } catch(e){}
-
-  var dots='';
-  for(var j=0;j<items.length;j++) dots+='<div class="rc-dot '+(tenFound[j]?'pts3':'no')+'">'+(j+1)+'</div>';
-
-  var ws=document.getElementById('ws');
-  ws.innerHTML=
-    '<div class="glass-card" style="margin-top:16px"><div class="win-wrap">'+
-      '<div class="win-name">'+(playerName?esc(playerName):'')+'</div>'+
-      '<div class="win-score-display">'+totalPts+'</div>'+
-      '<div class="win-total">out of '+maxPts+' points</div>'+
-      '<div class="win-time">'+count+'/'+items.length+' found in '+fmtTime(secs)+(bonus?' · +'+bonus+' bonus':'')+'</div>'+
-      '<div class="win-verdict">'+emoji+' '+verdict+'</div>'+
-      '<div class="win-points-badge">🏆 '+totalPts+' pts added to league</div>'+
-      '<div class="win-actions">'+
-        '<button class="apple-btn" onclick="toggleResultsCard()">📸 Results Card</button>'+
-        '<button class="apple-btn apple-btn-secondary" onclick="switchView(\'league\')">🏆 See League</button>'+
-      '</div>'+
-      '<div style="margin:-20px 0 24px"><button class="link-btn" onclick="renderArchive()">📚 Play another past quiz</button></div>'+
-      '<div class="results-card" id="results-card">'+
-        '<div style="height:3px;background:linear-gradient(90deg,#241f20 0%,#241f20 33.3%,#DA291C 33.3%,#DA291C 66.6%,#034694 66.6%,#034694 100%);margin:-28px -28px 20px;"></div>'+
-        '<div class="rc-title">Papa New Quizzes · Tenable</div>'+
-        (quiz.title?'<div class="rc-week">'+esc(quiz.title)+'</div>':'')+
-        (playerName?'<div class="rc-name">'+esc(playerName)+'</div>':'')+
-        '<div class="rc-score">'+count+'/'+items.length+'</div>'+
-        '<div class="rc-points">'+totalPts+' pts · '+fmtTime(secs)+'</div>'+
-        '<div class="rc-verdict">'+emoji+' '+verdict+'</div>'+
-        '<div class="rc-dots">'+dots+'</div>'+
-        '<div class="rc-footer">📱 Screenshot &amp; share · papanewquizzes.com</div>'+
-      '</div>'+
-    '</div></div>';
-  ws.scrollIntoView({behavior:'smooth',block:'start'});
-  if(count>=Math.ceil(items.length*0.6)) launchConfetti();
-}
-
-// ── LEAGUE ────────────────────────────────────────────────────
-async function renderLeague() {
-  var el=document.getElementById('league-content');
-  el.innerHTML='<div class="glass-card"><div class="loading-state"><span class="spinner"></span>Loading league…</div></div>';
-
-  try {
-    var data=await api('getLeague');
-    var league=data.league||[];
-    var weeks=data.weeks||[];
-
-    if(!league.length){
-      el.innerHTML='<div class="glass-card"><div class="no-league"><span class="no-league-emoji">🏆</span><h2>No Scores Yet</h2><p>Complete this week\'s quiz to get on the board!</p></div></div>';
-      return;
-    }
-
-    var html='<div class="glass-card"><div style="overflow-x:auto"><table class="league-table">'+
-      '<thead><tr>'+
-        '<th style="width:32px">#</th>'+
-        '<th>Player</th>'+
-        '<th class="num">Pts</th>'+
-        '<th class="num">Played</th>'+
-        (weeks.length ? '<th class="week-cols" colspan="'+weeks.length+'">Weeks</th>' : '')+
-      '</tr></thead><tbody>';
-
-    league.forEach(function(p){
-      var isMe=playerName&&p.name.toLowerCase()===playerName.toLowerCase();
-      var posCls=p.position===1?'pos-1':p.position===2?'pos-2':p.position===3?'pos-3':'';
-      var medal=p.position===1?'🥇':p.position===2?'🥈':p.position===3?'🥉':'';
-
-      html+='<tr'+(isMe?' class="me"':'')+'>';
-      html+='<td class="pos-cell '+posCls+'">'+(medal||p.position)+'</td>';
-      html+='<td class="player-cell">'+esc(p.name)+(isMe?'<span class="you-tag">You</span>':'')+'</td>';
-      html+='<td class="pts-cell">'+p.total+'</td>';
-      html+='<td class="played-cell">'+p.played+'</td>';
-
-      // Week columns
-      if(weeks.length){
-        weeks.forEach(function(w){
-          var s=p.weekScores[weeks.indexOf(w)];
-          var tmx=p.weekTimes?p.weekTimes[weeks.indexOf(w)]:null;var isTen=tmx!==null&&tmx!==undefined;var cls=s===null?'none':(isTen?s>=10:s>=20)?'high':s>0?'low':'zero';
-          var disp=s===null?'–':String(s);
-          var tm=p.weekTimes?p.weekTimes[weeks.indexOf(w)]:null;
-          var tip=esc(w)+(tm!==null&&tm!==undefined?' · '+fmtTime(tm):'');
-          html+='<td class="week-cols"><span class="week-score '+cls+'" title="'+tip+'">'+disp+'</span></td>';
-        });
+async function renderHome(){
+  fromArchive=false;
+  var cached=null;try{cached=JSON.parse(localStorage.getItem(QUIZ_CACHE_KEY)||'null');}catch(e){}
+  if(cached&&quizSize(cached)){
+    showGameCard(cached);
+    api('getQuiz').then(function(d){
+      if(d.quiz&&quizSize(d.quiz)){
+        try{localStorage.setItem(QUIZ_CACHE_KEY,JSON.stringify(d.quiz));}catch(e){}
+        if(currentView==='play'&&!$('game')&&JSON.stringify(d.quiz)!==JSON.stringify(cached))showGameCard(d.quiz);
       }
-      html+='</tr>';
-    });
-
-    html+='</tbody></table></div></div>';
-    el.innerHTML=html;
-  } catch(e) {
-    el.innerHTML='<div class="glass-card"><div class="no-league"><span class="no-league-emoji">📶</span><h2>Couldn\'t Load League</h2><p style="margin-bottom:20px">This is usually temporary. Give it a second and try again.</p><button class="apple-btn" onclick="renderLeague()" style="max-width:200px;margin:0 auto">↻ Try Again</button></div></div>';
-  }
-}
-
-// ── CONFETTI ──────────────────────────────────────────────────
-function launchConfetti(){
-  var canvas=document.getElementById('confetti-canvas'),ctx=canvas.getContext('2d');
-  canvas.style.display='block';canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  var pieces=[],colors=['#241f20','#DA291C','#034694','#ffffff','#0071e3','#34c759'];
-  for(var i=0;i<120;i++) pieces.push({x:Math.random()*canvas.width,y:-10-Math.random()*200,w:7+Math.random()*5,h:3+Math.random()*4,r:Math.random()*Math.PI*2,rd:(Math.random()-0.5)*0.15,vx:(Math.random()-0.5)*2.5,vy:2+Math.random()*3.5,color:colors[Math.floor(Math.random()*colors.length)],alpha:1});
-  var frame=0;
-  function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);var alive=false;
-    for(var i=0;i<pieces.length;i++){var p=pieces[i];p.x+=p.vx;p.y+=p.vy;p.r+=p.rd;if(frame>90)p.alpha-=0.01;if(p.alpha<=0)continue;alive=true;ctx.save();ctx.globalAlpha=Math.max(0,p.alpha);ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}
-    frame++;if(alive&&frame<220)requestAnimationFrame(draw);else canvas.style.display='none';}
-  requestAnimationFrame(draw);
-}
-
-// ── ADMIN AUTH ────────────────────────────────────────────────
-var adminUnlocked=false;
-function renderAdminGate(){
-  document.getElementById('admin-gate').style.display  =adminUnlocked?'none':'block';
-  document.getElementById('admin-panel').style.display =adminUnlocked?'block':'none';
-  if(adminUnlocked){loadLocalDraft();renderBuilderList();}
-}
-function unlockAdmin(){
-  var val=document.getElementById('admin-pass-input').value;
-  if(val===ADMIN_PASSWORD){adminUnlocked=true;document.getElementById('admin-pass-input').value='';document.getElementById('pass-error').style.display='none';renderAdminGate();}
-  else{document.getElementById('pass-error').style.display='block';}
-}
-function lockAdmin(){adminUnlocked=false;renderAdminGate();}
-document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.activeElement.id==='admin-pass-input')unlockAdmin();});
-
-// ── LOCAL DRAFT ───────────────────────────────────────────────
-function saveLocalDraft(){
-  try{var ti=document.getElementById('quiz-title-input');localStorage.setItem(DRAFT_KEY,JSON.stringify({rows:builderRows,title:ti?ti.value:'',format:quizFormat,ten:tenDraft}));}catch(e){}
-}
-function loadLocalDraft(){
-  try{
-    var raw=localStorage.getItem(DRAFT_KEY);
-    if(raw){var d=JSON.parse(raw);if(d.rows&&d.rows.length)builderRows=d.rows;var ti=document.getElementById('quiz-title-input');if(ti&&d.title)ti.value=d.title;
-      if(d.ten&&d.ten.items&&d.ten.items.length===10){tenDraft=d.ten;if(!tenDraft.stats||tenDraft.stats.length!==10)tenDraft.stats=['','','','','','','','','',''];}
-      if(d.format)quizFormat=d.format;}
-  }catch(e){}
-  setFormat(quizFormat,true);
-}
-
-// ── FORMAT (Normal / Tenable) ─────────────────────────────────
-var quizFormat='standard';
-function blankTenDraft(){var it=[],st=[];for(var i=0;i<10;i++){it.push('');st.push('');}return{prompt:'',imageUrl:'',items:it,stats:st};}
-var tenDraft=blankTenDraft();
-function setFormat(f,silent){
-  quizFormat=f==='tenable'?'tenable':'standard';
-  document.getElementById('fmt-standard').classList.toggle('active',quizFormat==='standard');
-  document.getElementById('fmt-tenable').classList.toggle('active',quizFormat==='tenable');
-  document.getElementById('standard-builder').style.display=quizFormat==='standard'?'block':'none';
-  document.getElementById('tenable-builder').style.display=quizFormat==='tenable'?'block':'none';
-  if(quizFormat==='tenable')renderTenBuilder();
-  if(!silent)saveLocalDraft();
-}
-function renderTenBuilder(){
-  var list=document.getElementById('ten-builder-list');if(!list)return;
-  document.getElementById('ten-prompt-input').value=tenDraft.prompt||'';
-  document.getElementById('ten-img-input').value=tenDraft.imageUrl||'';
-  list.innerHTML=tenDraft.items.map(function(v,i){
-    return '<div class="ten-builder-row"><div class="q-builder-num">'+(i+1)+'</div>'+
-      '<input class="builder-input answer-f" placeholder="Answer '+(i+1)+(i===0?' (e.g. Alan Shearer)':'')+'" value="'+esc(v)+'" oninput="tenDraft.items['+i+']=this.value;saveLocalDraft()" />'+
-      '<input class="builder-input stat-f" placeholder="Number (optional)" value="'+esc(tenDraft.stats[i]||'')+'" oninput="tenDraft.stats['+i+']=this.value;saveLocalDraft()" /></div>';
-  }).join('');
-}
-
-// ── BUILDER ───────────────────────────────────────────────────
-var builderRows=(function(){var r=[];for(var i=0;i<10;i++)r.push({question:'',answers:'',hint:'',imageUrl:''});return r;})();
-
-function renderBuilderList(){
-  var list=document.getElementById('q-builder-list');if(!list)return;
-  list.innerHTML=builderRows.map(function(r,i){
-    return '<div class="q-builder-row">'+
-      '<div class="q-builder-top"><div class="q-builder-num">'+(i+1)+'</div><div class="q-builder-label">Question '+(i+1)+'</div>'+(builderRows.length>1?'<button class="q-remove-btn" onclick="removeBuilderRow('+i+')">×</button>':'')+  '</div>'+
-      '<div class="q-builder-fields">'+
-        '<input class="builder-input" placeholder="Question" value="'+esc(r.question)+'" oninput="builderRows['+i+'].question=this.value;saveLocalDraft()" />'+
-        '<input class="builder-input answer-f" placeholder="✅ Accepted answer(s), comma-separated (exact spelling)" value="'+esc(r.answers)+'" oninput="builderRows['+i+'].answers=this.value;saveLocalDraft()" />'+
-        '<input class="builder-input hint-f" placeholder="💡 Hint shown after 3 wrong attempts (optional)" value="'+esc(r.hint)+'" oninput="builderRows['+i+'].hint=this.value;saveLocalDraft()" />'+
-        '<input class="builder-input img-f" placeholder="🖼 Image URL (optional)" value="'+esc(r.imageUrl)+'" oninput="builderRows['+i+'].imageUrl=this.value;saveLocalDraft()" />'+
-      '</div></div>';
-  }).join('');
-}
-
-function addBuilderRow(){builderRows.push({question:'',answers:'',hint:'',imageUrl:''});renderBuilderList();setTimeout(function(){var l=document.getElementById('q-builder-list');if(l&&l.lastElementChild){var inp=l.lastElementChild.querySelector('input');if(inp){inp.focus();inp.scrollIntoView({behavior:'smooth',block:'nearest'});}}},50);}
-function removeBuilderRow(i){builderRows.splice(i,1);renderBuilderList();}
-function clearBuilder(){
-  if(!confirm('Clear this week\'s quiz? This cannot be undone.'))return;
-  builderRows=[];for(var i=0;i<10;i++)builderRows.push({question:'',answers:'',hint:'',imageUrl:''});
-  tenDraft=blankTenDraft();renderTenBuilder();
-  var ti=document.getElementById('quiz-title-input');if(ti)ti.value='';
-  localStorage.removeItem(DRAFT_KEY);
-  document.getElementById('save-error').style.display='none';
-  document.getElementById('save-success').style.display='none';
-  renderBuilderList();
-}
-
-// ── SAVE QUIZ ─────────────────────────────────────────────────
-async function saveQuizToSheet(){
-  var errEl=document.getElementById('save-error'),okEl=document.getElementById('save-success'),btn=document.getElementById('save-btn');
-  errEl.style.display='none';okEl.style.display='none';
-  var title=document.getElementById('quiz-title-input').value.trim();
-  if(!title){errEl.textContent='Add a week / title. Past quizzes and the league use it to tell weeks apart.';errEl.style.display='block';return;}
-  if(quizFormat==='tenable'){
-    var prompt=(tenDraft.prompt||'').trim();
-    if(!prompt){errEl.textContent='Add the list question (e.g. Top 10 all-time Premier League goalscorers).';errEl.style.display='block';return;}
-    var items=[];
-    for(var k=0;k<tenDraft.items.length;k++){
-      var alts=String(tenDraft.items[k]||'').split(',').map(function(a){return a.trim();}).filter(Boolean);
-      if(!alts.length){errEl.textContent='Answer '+(k+1)+' is empty. A Tenable list needs all 10.';errEl.style.display='block';return;}
-      items.push({answers:alts,stat:String(tenDraft.stats[k]||'').trim()});
-    }
-    btn.textContent='⏳ Saving…';btn.disabled=true;
-    try{
-      var r=await api('saveQuiz',{type:'tenable',title:title,prompt:prompt,imageUrl:(tenDraft.imageUrl||'').trim(),items:items});
-      if(r&&r.error)throw new Error(r.error);
-      try { localStorage.removeItem(QUIZ_CACHE_KEY); } catch(e) {}
-      okEl.textContent='✅ Saved! Tenable is now live at papanewquizzes.com';
-      okEl.style.display='block';
-    }catch(e){errEl.textContent='⚠️ Save failed. Check your connection.';errEl.style.display='block';}
-    btn.textContent='💾 Save & Go Live';btn.disabled=false;
+    }).catch(function(){});
     return;
   }
-  var questions=builderRows.filter(function(r){return r.question.trim();}).map(function(r){
-    return{question:r.question.trim(),answers:r.answers.split(',').map(function(a){return a.trim();}).filter(Boolean),hint:r.hint.trim(),imageUrl:r.imageUrl.trim()};
+  setView('<div class="page-head"><div class="eyebrow">This week</div></div>'+loadingCard('Loading this week’s game…'));
+  try{
+    var d=await api('getQuiz');
+    if(!d.quiz||!quizSize(d.quiz)){
+      setView('<div class="page-head"><div class="eyebrow">This week</div></div><div class="card"><div class="empty"><div class="h2">Nothing set yet</div><p>This week’s game isn’t live yet. Check back soon.</p><button class="link" style="margin-top:10px" onclick="go(\'past\')">Play a past game ›</button></div></div>');
+      return;
+    }
+    try{localStorage.setItem(QUIZ_CACHE_KEY,JSON.stringify(d.quiz));}catch(e){}
+    showGameCard(d.quiz);
+  }catch(e){
+    setView('<div class="page-head"><div class="eyebrow">This week</div></div><div class="card"><div class="empty"><div class="h2">Couldn’t load the game</div><p>Usually a short blip. Try again in a moment.</p><button class="btn small" style="margin-top:16px" onclick="renderHome()">Try Again</button></div></div>');
+  }
+}
+
+function rulesFor(q){
+  var t=typeOf(q);
+  if(t==='tenable')return[
+    ['10','Name all 10 answers on the list, in any order.'],
+    ['1','1 point per answer, plus '+TEN_BONUS+' bonus points if you find all 10.'],
+    ['⏱','You’re against the clock. Quicker time wins a tie.']];
+  if(t==='worldies')return[
+    [String(q.questions.length),q.questions.length+' questions'+(q.timer?', '+q.timer+' seconds each':'')+'. Any correct answer scores.'],
+    ['6','Obvious answers are tap-ins. The more obscure your answer, the further out you score.'],
+    ['✕','Wrong answers go wide, so try again. Run out of time and you’re tackled.']];
+  return[
+    [String(q.questions.length),q.questions.length+' questions. Answer them all to finish.'],
+    ['3','3 points for each answer.'],
+    ['?','Stuck? A hint appears after 3 wrong tries, but that answer scores 1 point.']];
+}
+
+function heroArt(q){
+  var t=typeOf(q);
+  if(t==='worldies')return '<div class="turf format-strip" aria-hidden="true">'+pitchSVG([], {compact:true})+'</div>';
+  return '';
+}
+
+function showGameCard(quiz){
+  currentQuiz=quiz;
+  var t=typeOf(quiz), saved=rememberedName();
+  var head=fromArchive
+    ? '<div class="page-head"><button class="link" onclick="go(\'past\')">‹ Past games</button></div>'
+    : '<div class="page-head"><div class="eyebrow">This week</div></div>';
+  var rules=rulesFor(quiz).map(function(r){return '<li><span class="k" aria-hidden="true">'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></li>';}).join('');
+  setView(head+
+    '<section class="card" aria-labelledby="game-title">'+
+      heroArt(quiz)+
+      '<div class="game-hero"><span class="badge'+(t==='worldies'?' pitch':'')+'">'+esc(FORMATS[t].long)+'</span>'+
+        '<h1 class="h1" id="game-title">'+esc(quiz.title||FORMATS[t].long)+'</h1>'+
+        (t==='tenable'&&quiz.prompt?'<p class="sub">'+esc(quiz.prompt)+'</p>':'')+
+      '</div>'+
+      '<ul class="rules">'+rules+'</ul>'+
+      '<div class="start">'+
+        '<label class="sr" for="name-input">Your name</label>'+
+        '<input class="field" id="name-input" type="text" placeholder="Your name" maxlength="20" autocomplete="nickname" autocapitalize="words" value="'+esc(saved)+'">'+
+        '<button class="btn" id="start-btn" onclick="startGame()">'+(t==='tenable'?'Start the Clock':t==='worldies'?'Kick Off':'Start Quiz')+'</button>'+
+        '<p class="name-note">Use the same name every week so your points add up in the league.</p>'+
+      '</div>'+
+    '</section>'+
+    (fromArchive?'':'<div class="card" style="margin-top:12px"><button class="row" onclick="go(\'past\')"><div class="row-main"><div class="row-title">Missed a week?</div><div class="row-meta">Past games still count towards the league</div></div><span class="chev" aria-hidden="true">›</span></button></div>')
+  );
+  var ni=$('name-input');
+  ni.addEventListener('keydown',function(e){if(e.key==='Enter')startGame();});
+  if(!saved)setTimeout(function(){ni.focus();},50);
+}
+
+async function startGame(){
+  var ni=$('name-input'),val=ni?ni.value.trim():'';
+  if(!val){ni.classList.add('error');ni.focus();ni.setAttribute('aria-invalid','true');return;}
+  playerName=niceName(val);rememberName(playerName);
+  var quiz=currentQuiz,week=quiz.title||'Unknown Week',btn=$('start-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span>Checking';
+  var data=null;try{data=await api('checkPlayed',{player:playerName,week:week});}catch(e){}
+  if(data&&data.played){
+    var tm=(data.timeSeconds!==null&&data.timeSeconds!==undefined)?' in '+fmtTime(data.timeSeconds):'';
+    setView('<div class="page-head"><div class="eyebrow">'+esc(week)+'</div></div><div class="card"><div class="empty"><div class="h2">You’ve played this one</div><p>'+esc(playerName)+', your '+data.score+' pts'+tm+' are already in the league.</p></div><div class="result-actions btn-row"><button class="btn" onclick="go(\'league\')">See the League</button><button class="btn secondary" onclick="go(\'past\')">Past Games</button></div></div>');
+    return;
+  }
+  var t=typeOf(quiz);
+  if(t==='tenable')beginTenable(quiz);else if(t==='worldies')beginWorldies(quiz);else beginQuiz(quiz);
+}
+
+// ── STANDARD QUIZ ────────────────────────────────────────────
+var solved=[],wrongs=[],hinted=[];
+function beginQuiz(quiz){
+  var n=quiz.questions.length;solved=new Array(n).fill(false);wrongs=new Array(n).fill(0);hinted=new Array(n).fill(false);
+  var qs=quiz.questions.map(function(q,i){
+    return '<div class="q" id="q'+i+'">'+
+      (q.imageUrl?'<img class="q-img" src="'+esc(q.imageUrl)+'" alt="" onerror="this.remove()">':'')+
+      '<div class="q-top"><span class="q-n">'+(i+1)+'</span><label class="q-text" for="a'+i+'">'+esc(q.question)+'</label><span id="p'+i+'"></span></div>'+
+      '<div class="q-ans"><input class="field" id="a'+i+'" type="text" placeholder="Answer" autocomplete="off" spellcheck="false" enterkeyhint="done"></div>'+
+      (q.hint?'<div class="q-hint" id="h'+i+'" hidden><b>Hint</b>'+esc(q.hint)+'</div>':'')+
+      '<div class="q-note" id="w'+i+'" aria-live="polite"></div>'+
+    '</div>';
+  }).join('');
+  setView('<div class="page-head"><div class="eyebrow">'+esc(quiz.title||'Weekly Quiz')+'</div></div>'+
+    '<div id="game"><div class="card"><div class="progress"><div class="count num" id="cnt">0<span>/'+n+'</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="0" id="bar"><i id="barf" style="width:0%"></i></div></div></div>'+
+    '<div class="card">'+qs+'</div></div><div id="result"></div>');
+  quiz.questions.forEach(function(q,i){
+    var inp=$('a'+i);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')checkQuiz(i);});
+    inp.addEventListener('blur',function(){checkQuiz(i);});
   });
-  if(!questions.length){errEl.textContent='Add at least one question.';errEl.style.display='block';return;}
-  var empty=-1;for(var i=0;i<questions.length;i++){if(!questions[i].answers.length){empty=i;break;}}
-  if(empty>=0){errEl.textContent='Question '+(empty+1)+' needs an answer.';errEl.style.display='block';return;}
-  btn.textContent='⏳ Saving…';btn.disabled=true;
-  try{
-    var rs=await api('saveQuiz',{type:'standard',title:title,questions:questions});
-    if(rs&&rs.error)throw new Error(rs.error);
-    try { localStorage.removeItem(QUIZ_CACHE_KEY); } catch(e) {}
-    okEl.textContent='✅ Saved! Quiz is now live at papanewquizzes.com';
-    okEl.style.display='block';
-  }catch(e){errEl.textContent='⚠️ Save failed. Check your connection.';errEl.style.display='block';}
-  btn.textContent='💾 Save & Go Live';btn.disabled=false;
+}
+function checkQuiz(i){
+  var quiz=currentQuiz;if(solved[i])return;var inp=$('a'+i);var v=inp.value.trim().toLowerCase();if(!v)return;
+  var ok=quiz.questions[i].answers.some(function(a){
+    var ac=String(a).trim().toLowerCase();if(!ac)return false;
+    return v===ac||(v.length>=3&&ac.indexOf(v)>=0)||(ac.length>=3&&v.indexOf(ac)>=0);
+  });
+  if(ok){
+    solved[i]=true;var p=hinted[i]?1:3;
+    inp.value=titleCase(quiz.questions[i].answers[0]);inp.disabled=true;
+    $('q'+i).classList.add('solved');
+    $('p'+i).innerHTML='<span class="pts'+(p===1?' low':'')+' pop">+'+p+'</span>';
+    var h=$('h'+i);if(h)h.hidden=true;$('w'+i).textContent='';
+    var c=solved.filter(Boolean).length,n=solved.length;
+    $('cnt').innerHTML=c+'<span>/'+n+'</span>';$('barf').style.width=(c/n*100)+'%';$('bar').setAttribute('aria-valuenow',c);
+    if(c===n)setTimeout(finishQuiz,350);
+  }else{
+    wrongs[i]++;inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');
+    setTimeout(function(){inp.classList.remove('shake');},400);inp.value='';inp.focus();
+    var q=quiz.questions[i];
+    if(wrongs[i]>=3&&q.hint&&!hinted[i]){hinted[i]=true;$('h'+i).hidden=false;$('w'+i).textContent='Hint shown. This answer now scores 1 point.';}
+    else if(q.hint&&!hinted[i]){var r=3-wrongs[i];$('w'+i).textContent='Not quite. '+r+' more until a hint.';}
+    else $('w'+i).textContent='Not quite, try again.';
+  }
+}
+async function finishQuiz(){
+  var quiz=currentQuiz,n=quiz.questions.length,total=0;
+  for(var i=0;i<n;i++)total+=solved[i]?(hinted[i]?1:3):0;
+  var max=n*3,pct=total/max;
+  try{await api('submitScore',{player:playerName,week:quiz.title||'Unknown Week',score:total,hintsUsed:hinted.filter(Boolean).length});}catch(e){}
+  var dots=quiz.questions.map(function(q,i){return '<i class="'+(hinted[i]?'half':'on')+'">'+(i+1)+'</i>';}).join('');
+  var review=quiz.questions.map(function(q,i){var p=hinted[i]?1:3;return '<div class="row ok"><span class="rn">'+(i+1)+'</span><div class="row-main"><div style="font-size:15px">'+esc(q.question)+'</div><div class="ra">'+esc(titleCase(q.answers[0]))+'</div></div><span class="pts'+(p===1?' low':'')+'">+'+p+'</span></div>';}).join('');
+  showResult({big:total,sub:'out of '+max+' points',verdict:verdictFor(pct),shareBig:String(total),shareSub:total+' of '+max+' pts',dots:dots,review:'<div class="group-label">Answers</div><div class="card review rowlist">'+review+'</div>',celebrate:pct>=0.6});
+}
+function verdictFor(p){return p>=1?'World class':p>=0.8?'Cracking display':p>=0.6?'Solid performance':p>=0.4?'Needs work':'Back to training';}
+
+// ── RESULTS (shared) ─────────────────────────────────────────
+function showResult(o){
+  var quiz=currentQuiz;
+  var html='<div class="card" id="result-card" style="margin-top:12px">'+
+    '<div class="result-top"><div class="eyebrow">'+esc(playerName)+'</div><div class="result-big num">'+esc(o.big)+'</div><div class="result-sub">'+esc(o.sub)+'</div><div class="verdict">'+esc(o.verdict)+'</div>'+
+    '<div style="margin-top:12px"><span class="badge pitch">Saved to the league</span></div></div>'+
+    (o.extra||'')+
+    '<div class="result-actions btn-row"><button class="btn" onclick="toggleShare()" id="share-btn" aria-expanded="false">Results Card</button><button class="btn secondary" onclick="go(\'league\')">League</button></div>'+
+    '<div class="share" id="share" hidden><div class="stripe" aria-hidden="true"><i style="background:#F5F5F7"></i><i style="background:#DA291C"></i><i style="background:#034694"></i></div>'+
+      '<div class="t">Papa New Quizzes · '+esc(FORMATS[typeOf(quiz)].label)+'</div><div class="w">'+esc(quiz.title||'')+'</div><div class="n">'+esc(playerName)+'</div>'+
+      '<div class="s num">'+esc(o.shareBig)+'</div><div class="w">'+esc(o.shareSub)+'</div><div class="d">'+(o.dots||'')+'</div><div class="f">Screenshot and share · papanewquizzes.com</div></div>'+
+    '<div style="text-align:center;padding:0 20px 16px"><button class="link" onclick="go(\'past\')">Play another past game ›</button></div>'+
+  '</div>'+(o.review||'');
+  var r=$('result');r.innerHTML=html;
+  setTimeout(function(){var rc=$('result-card');if(rc)rc.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});},50);
+  if(o.celebrate)confetti();
+}
+function toggleShare(){var s=$('share'),b=$('share-btn');s.hidden=!s.hidden;b.textContent=s.hidden?'Results Card':'Hide Card';b.setAttribute('aria-expanded',String(!s.hidden));if(!s.hidden)s.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'});}
+
+// ── TENABLE ──────────────────────────────────────────────────
+var tenFound=[],tenStart=0,tenTimer=null,tenDone=false,tenWrong=0;
+function beginTenable(quiz){
+  var items=quiz.items||[];tenFound=new Array(items.length).fill(false);tenDone=false;tenWrong=0;
+  var slots=items.map(function(it,i){return '<div class="slot" id="s'+i+'"><span class="n">'+(i+1)+'</span><span class="nm" id="sn'+i+'"></span><span class="st" id="ss'+i+'"></span></div>';}).join('');
+  setView('<div class="page-head"><div class="eyebrow">'+esc(quiz.title||'Tenable')+'</div></div><div id="game">'+
+    '<div class="card"><div class="statbar"><div><div class="stat-k">Found</div><div class="stat-v num" id="tc">0<span>/'+items.length+'</span></div></div><div style="text-align:right"><div class="stat-k">Time</div><div class="stat-v num" id="tt" aria-live="off">0:00</div></div></div></div>'+
+    '<div class="card">'+(quiz.imageUrl?'<img class="q-img" style="border-radius:0;margin:0" src="'+esc(quiz.imageUrl)+'" alt="" onerror="this.remove()">':'')+
+      '<h2 class="prompt">'+esc(quiz.prompt||quiz.title||'Name the top 10')+'</h2><p class="prompt-sub">Type an answer and press Return. Surnames are fine.</p>'+
+      '<div class="slots" aria-live="polite">'+slots+'</div>'+
+      '<div class="answer-bar" id="tab-bar"><label class="sr" for="ti">Your answer</label><input class="field" id="ti" type="text" placeholder="Your answer" autocomplete="off" spellcheck="false" enterkeyhint="go"><button class="btn small" onclick="tenGuess()">Go</button></div>'+
+      '<div class="feedback" id="tf" role="status"></div>'+
+      '<div style="padding:0 16px 16px" id="tdone"><button class="btn secondary" onclick="tenGiveUp()">I’m Done</button></div>'+
+    '</div></div><div id="result"></div>');
+  var ti=$('ti');ti.addEventListener('keydown',function(e){if(e.key==='Enter')tenGuess();});ti.focus();
+  tenStart=Date.now();clearInterval(tenTimer);
+  tenTimer=setInterval(function(){var t=$('tt');if(!t){clearInterval(tenTimer);return;}t.textContent=fmtTime((Date.now()-tenStart)/1000);},250);
+  stopActive=function(){clearInterval(tenTimer);};
+}
+function tenGuess(){
+  if(tenDone)return;var quiz=currentQuiz,items=quiz.items,ti=$('ti'),fb=$('tf'),v=ti.value.trim();if(!v)return;
+  var r=findEntry(v,items.map(function(it){return it.answers;}),tenFound);ti.value='';ti.focus();
+  if(r.idx!==undefined){
+    tenFound[r.idx]=true;var it=items[r.idx];
+    var s=$('s'+r.idx);s.classList.add('found','pop');$('sn'+r.idx).textContent=titleCase(it.answers[0]);$('ss'+r.idx).textContent=it.stat||'';
+    var c=tenFound.filter(Boolean).length;$('tc').innerHTML=c+'<span>/'+items.length+'</span>';
+    fb.className='feedback good';fb.textContent=titleCase(it.answers[0])+' is number '+(r.idx+1)+(it.stat?' ('+it.stat+')':'');
+    if(c===items.length)finishTenable();
+  }else if(r.already){fb.className='feedback';fb.textContent='You’ve already got that one.';}
+  else{tenWrong++;ti.classList.remove('shake');void ti.offsetWidth;ti.classList.add('shake');setTimeout(function(){ti.classList.remove('shake');},450);fb.className='feedback bad';fb.textContent='“'+v+'” isn’t on the list.';}
+}
+function tenGiveUp(){
+  if(tenDone)return;var left=tenFound.filter(function(f){return!f;}).length;
+  var b=$('tdone');
+  b.innerHTML='<p class="help" style="margin:0 4px 10px;font-size:15px">Finish with '+left+' still to find? Your score will be locked in.</p><div class="btn-row"><button class="btn danger" onclick="finishTenable()">Finish Now</button><button class="btn secondary" onclick="tenKeepGoing()">Keep Going</button></div>';
+}
+function tenKeepGoing(){$('tdone').innerHTML='<button class="btn secondary" onclick="tenGiveUp()">I’m Done</button>';$('ti').focus();}
+async function finishTenable(){
+  if(tenDone)return;tenDone=true;clearInterval(tenTimer);
+  var secs=Math.round((Date.now()-tenStart)/1000),quiz=currentQuiz,items=quiz.items,c=tenFound.filter(Boolean).length;
+  var bonus=c===items.length?TEN_BONUS:0,total=c+bonus,max=items.length+TEN_BONUS;
+  items.forEach(function(it,i){if(!tenFound[i]){$('s'+i).classList.add('missed');$('sn'+i).textContent=titleCase(it.answers[0]);$('ss'+i).textContent=it.stat||'';}});
+  $('tab-bar').remove();$('tdone').remove();$('tf').textContent='';$('tt').textContent=fmtTime(secs);
+  try{await api('submitScore',{player:playerName,week:quiz.title||'Unknown Week',score:total,hintsUsed:0,timeSeconds:secs});}catch(e){}
+  var dots=items.map(function(it,i){return '<i class="'+(tenFound[i]?'on':'')+'">'+(i+1)+'</i>';}).join('');
+  showResult({big:total,sub:c+'/'+items.length+' found in '+fmtTime(secs)+(bonus?' · +'+bonus+' bonus':''),verdict:c===items.length?'Tenable!':verdictFor(c/items.length),shareBig:c+'/'+items.length,shareSub:total+' pts · '+fmtTime(secs),dots:dots,celebrate:c>=Math.ceil(items.length*0.6)});
 }
 
-// ── RESET LEAGUE ──────────────────────────────────────────────
-async function resetLeagueSeason(){
-  if(!confirm('Reset the entire league season? This permanently deletes all scores and cannot be undone.'))return;
-  var errEl=document.getElementById('league-error'),okEl=document.getElementById('league-success');
-  errEl.style.display='none';okEl.style.display='none';
+// ── WORLDIES (our long-range format) ─────────────────────────
+// Half pitch: goal at the top, halfway line at the bottom. 1 unit = 1 yard.
+var PW=74, PH=56;
+function yToSvg(yds){return 2+Math.min(yds,53);}
+function pitchSVG(marks,opt){
+  opt=opt||{};
+  var h=opt.compact?30:PH, vb='0 0 '+PW+' '+h;
+  var s='<svg class="pitch-svg" viewBox="'+vb+'" preserveAspectRatio="xMidYMin slice" role="img" aria-label="'+esc(opt.label||'Half a football pitch')+'">';
+  s+='<rect class="ln" x="1" y="2" width="'+(PW-2)+'" height="'+(PH)+'"/>';
+  s+='<rect class="goal" x="'+(PW/2-4)+'" y="0.6" width="8" height="1.4" rx="0.3"/>';
+  s+='<rect class="ln" x="'+(PW/2-10)+'" y="2" width="20" height="6"/>';     // six-yard box
+  s+='<rect class="ln" x="'+(PW/2-22)+'" y="2" width="44" height="18"/>';    // penalty area
+  s+='<circle cx="'+(PW/2)+'" cy="14" r="0.5" style="fill:var(--line)"/>';      // penalty spot
+  s+='<path class="ln" d="M'+(PW/2-7.3)+' 20 A10 10 0 0 0 '+(PW/2+7.3)+' 20"/>'; // D
+  if(!opt.compact){
+    s+='<line class="ln" x1="1" y1="'+(PH+1)+'" x2="'+(PW-1)+'" y2="'+(PH+1)+'"/>';
+    s+='<circle class="ln" cx="'+(PW/2)+'" cy="'+(PH+1)+'" r="10"/>';
+  }
+  (opt.zones?TIERS:[]).forEach(function(t){s+='<text class="zone-t" x="2.5" y="'+(yToSvg(t.yds)+0.9)+'">'+t.yds+'</text>';});
+  marks.forEach(function(m,i){
+    var x=m.x!==undefined?m.x:(PW/2+((i%2?1:-1)*Math.ceil(i/2)*7));
+    var y=yToSvg(m.yds);
+    if(m.ball){s+='<circle class="ball" cx="'+x+'" cy="'+y+'" r="1.6"/>';}
+    else{s+='<circle class="mark" cx="'+x+'" cy="'+y+'" r="2.1"/><text class="mark-t" x="'+x+'" y="'+(y+0.95)+'" text-anchor="middle">'+esc(m.label)+'</text>';}
+  });
+  return s+'</svg>';
+}
+function wEntries(q){
+  // flatten tiers into entries, remembering each entry's tier
+  var list=[];(q.tiers||[]).forEach(function(tier,ti){(tier||[]).forEach(function(alts){if(typeof alts==='string')alts=splitAlts(alts);if(alts&&alts.length)list.push({alts:alts,tier:ti});});});
+  return list;
+}
+var W={i:0,yds:0,res:[],timer:null,end:0,state:'aim'};
+function beginWorldies(quiz){
+  W={i:0,yds:0,res:[],timer:null,end:0,state:'aim',doneAt:0,finished:false};
+  setView('<div class="page-head"><div class="eyebrow">'+esc(quiz.title||'Worldies')+'</div></div><div id="game"></div><div id="result"></div>');
+  stopActive=function(){clearInterval(W.timer);};
+  wShot();
+}
+function wShot(){
+  var quiz=currentQuiz,q=quiz.questions[W.i],n=quiz.questions.length;
+  W.state='aim';
+  $('game').innerHTML=
+    '<div class="card">'+
+      '<div class="statbar"><div><div class="stat-k">Shot</div><div class="stat-v num">'+(W.i+1)+'<span>/'+n+'</span></div></div><div style="text-align:right"><div class="stat-k">Yards</div><div class="stat-v num" id="wy">'+W.yds+'</div></div></div>'+
+      (quiz.timer?'<div class="timer" id="wt" role="timer" aria-label="Time left"><i id="wtf" style="width:100%"></i></div>':'')+
+      '<h2 class="shot-q" id="wq">'+esc(q.question)+'</h2>'+
+      '<div class="turf shot-pitch">'+pitchSVG([{ball:true,yds:52,x:PW/2}],{zones:true,label:'Pitch showing where you shoot from'})+'<div class="shot-call" id="wc" aria-live="assertive"></div></div>'+
+      '<div class="shot-foot" id="wf">'+
+        '<div class="answer-bar" style="padding:0"><label class="sr" for="wi">Your answer</label><input class="field" id="wi" type="text" placeholder="Your answer" autocomplete="off" spellcheck="false" enterkeyhint="go"><button class="btn small" onclick="wGuess()">Shoot</button></div>'+
+        '<div class="feedback" id="wfb" style="padding:8px 4px 0" role="status"></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tier-key" style="padding:12px 4px 0" aria-label="Distance scale">'+TIERS.map(function(t){return '<span class="badge">'+esc(t.name)+' <b class="num">'+t.yds+'</b></span>';}).join('')+'</div>';
+  var wi=$('wi');wi.addEventListener('keydown',function(e){if(e.key==='Enter')wGuess();});wi.focus();
+  clearInterval(W.timer);
+  if(quiz.timer){
+    W.end=Date.now()+quiz.timer*1000;
+    W.timer=setInterval(function(){
+      var left=W.end-Date.now(),f=$('wtf');if(!f){clearInterval(W.timer);return;}
+      var pct=Math.max(0,left/(quiz.timer*1000))*100;f.style.width=pct+'%';$('wt').classList.toggle('low',left<5000);
+      if(left<=0){clearInterval(W.timer);wResolve(null);}
+    },100);
+  }
+}
+function wGuess(){
+  if(W.state!=='aim')return;var wi=$('wi'),v=wi.value.trim();if(!v)return;
+  var q=currentQuiz.questions[W.i],ents=wEntries(q);
+  var r=findEntry(v,ents.map(function(e){return e.alts;}));
+  if(r.idx!==undefined){clearInterval(W.timer);wResolve({entry:ents[r.idx],typed:v});}
+  else{
+    wi.value='';wi.classList.remove('shake');void wi.offsetWidth;wi.classList.add('shake');setTimeout(function(){wi.classList.remove('shake');},450);
+    $('wc').innerHTML='<span class="call wide pop">Wide</span>';
+    $('wfb').className='feedback bad';$('wfb').textContent='“'+v+'” isn’t on the team sheet. Go again.';
+    setTimeout(function(){var c=$('wc');if(c&&W.state==='aim')c.innerHTML='';},900);
+  }
+}
+function wResolve(hit){
+  W.state='done';var quiz=currentQuiz,last=W.i===quiz.questions.length-1;
+  var res=hit?{answer:hit.entry.alts[0],tier:hit.entry.tier,yds:TIERS[hit.entry.tier].yds,pts:TIERS[hit.entry.tier].pts}:{answer:null,tier:-1,yds:0,pts:0};
+  W.res.push(res);W.yds+=res.yds;$('wy').textContent=W.yds;
+  var pitch=document.querySelector('.shot-pitch');
+  if(hit){
+    pitch.innerHTML=pitchSVG([{ball:true,yds:0.5,x:PW/2+1.5},{label:'',yds:res.yds,x:PW/2}],{zones:true,label:'Goal from '+res.yds+' yards'})+
+      '<div class="shot-call"><span class="call goal pop">Goal!<small>'+esc(TIERS[res.tier].name)+' · +'+res.yds+' yds</small></span></div>';
+  }else{
+    pitch.querySelector('.shot-call').innerHTML='<span class="call wide pop">Tackled<small>No goal this time</small></span>';
+  }
+  $('wf').innerHTML=(hit?'<p class="shot-said">You said <b>'+esc(titleCase(res.answer))+'</b> · '+TIERS[res.tier].pts+' pt'+(TIERS[res.tier].pts>1?'s':'')+'</p>':'<p class="shot-said">Out of time. Every answer is on the team sheet at full time.</p>')+
+    '<button class="btn" id="wn" onclick="'+(last?'finishWorldies()':'wNext()')+'">'+(last?'Full Time':'Next Shot')+'</button>';
+  W.doneAt=Date.now();
+  // focus Next after the Return that scored has finished, so it doesn't skip a shot
+  setTimeout(function(){var wn=$('wn');if(wn)wn.focus();},400);
+}
+function wTooSoon(){return Date.now()-(W.doneAt||0)<400;}
+function wNext(){if(wTooSoon())return;W.i++;wShot();scrollTop();}
+async function finishWorldies(){
+  if(wTooSoon()||W.finished)return;W.finished=true;
+  var quiz=currentQuiz,n=quiz.questions.length,pts=0,maxPts=n*TIERS[TIERS.length-1].pts,maxY=n*TIERS[TIERS.length-1].yds;
+  W.res.forEach(function(r){pts+=r.pts;});
+  var answers=W.res.map(function(r){return r.answer;});
+  try{await api('submitScore',{player:playerName,week:quiz.title||'Unknown Week',score:pts,hintsUsed:0,detail:{yards:W.yds,answers:answers}});}catch(e){}
+  $('game').innerHTML='';
+  var marks=[];W.res.forEach(function(r,i){if(r.yds)marks.push({label:String(i+1),yds:r.yds});});
+  // spread markers that share a distance
+  var byY={};marks.forEach(function(m){byY[m.yds]=(byY[m.yds]||0)+1;m.k=byY[m.yds]-1;});
+  marks.forEach(function(m){var cnt=byY[m.yds];m.x=PW/2+(m.k-(cnt-1)/2)*6;});
+  var shotMap='<div class="group-label" style="padding-left:20px">Shot map</div><div class="turf" style="margin:0 20px;border-radius:14px;overflow:hidden">'+pitchSVG(marks,{zones:true,label:'Shot map of your goals'})+'</div>';
+  var dots=W.res.map(function(r,i){return '<i class="'+(r.tier>=3?'on':r.tier>=0?'half':'')+'">'+(i+1)+'</i>';}).join('');
+  var review='<div class="group-label">Match report</div><div class="card review rowlist" id="wrep">'+quiz.questions.map(function(q,i){
+    var r=W.res[i];
+    var sheet=TIERS.map(function(t,ti){var l=(q.tiers[ti]||[]).map(function(a){return titleCase(a[0]);});return l.length?'<div class="sheet-tier">'+esc(t.name)+' · '+t.yds+' yds</div><div class="sheet-list">'+esc(l.join(', '))+'</div>':'';}).join('');
+    return '<div><div class="row'+(r.answer?' ok':'')+'"><span class="rn">'+(i+1)+'</span><div class="row-main"><div style="font-size:15px">'+esc(q.question)+'</div><div class="ra">'+(r.answer?esc(titleCase(r.answer))+' · '+esc(TIERS[r.tier].name):'No goal')+'</div><div class="ra" id="said'+i+'"></div></div><span class="pts'+(r.answer?'':' low')+' num">'+r.yds+' yds</span></div>'+
+      '<details class="team"><summary>Team sheet</summary>'+sheet+'</details></div>';
+  }).join('')+'</div>';
+  showResult({big:W.yds,sub:'yards · '+pts+' of '+maxPts+' league points',verdict:wVerdict(W.yds/maxY),shareBig:W.yds+' yds',shareSub:pts+' pts',dots:dots,extra:shotMap,review:review,celebrate:pts>=maxPts*0.5});
+  // How many others said the same?
   try{
-    await api('resetLeague');
-    okEl.textContent='✅ League season has been reset.';
-    okEl.style.display='block';
-  }catch(e){errEl.textContent='⚠️ Reset failed.';errEl.style.display='block';}
+    var st=await api('getAnswerStats',{week:quiz.title||'Unknown Week'});
+    if(st&&st.counts){W.res.forEach(function(r,i){var el=$('said'+i);if(!el||!r.answer)return;var c=(st.counts[i]||{})[r.answer]||1;var others=c-1;
+      el.textContent=others===0?'Nobody else has said that yet':others===1?'1 other player said that':others+' other players said that';});}
+  }catch(e){}
+}
+function wVerdict(p){return p>=0.75?'Worldie merchant':p>=0.55?'Top bins':p>=0.35?'Decent first touch':p>=0.2?'Tap-in specialist':'Back to the training ground';}
+
+// ── PAST GAMES ───────────────────────────────────────────────
+var pastCache=[];
+function renderPast(){
+  var saved=rememberedName();
+  setView('<div class="page-head"><div class="eyebrow">Catch up</div><h1 class="h1">Past games</h1><p class="sub">Play any week you missed. Points count in full.</p></div>'+
+    '<label class="sr" for="past-name">Your name</label><input class="field" id="past-name" type="text" placeholder="Your name, to see what you’ve played" maxlength="20" value="'+esc(saved)+'" style="margin-bottom:12px">'+
+    '<div class="card" id="past-list">'+'<div class="loading"><span class="spin" aria-hidden="true"></span>Loading past games…</div>'+'</div>');
+  var t=null,ni=$('past-name');ni.addEventListener('input',function(){clearTimeout(t);t=setTimeout(loadPast,600);});
+  loadPast();
+}
+async function loadPast(){
+  var list=$('past-list');if(!list)return;var name=niceName(($('past-name')||{}).value||'');
+  if(name.length>=2){rememberName(name);playerName=name;}
+  try{
+    var d=await api('getArchive',{player:name.length>=2?name:''});if(!$('past-list'))return;
+    pastCache=d.quizzes||[];
+    if(!pastCache.length){list.innerHTML='<div class="empty"><div class="h2">Nothing here yet</div><p>Past games appear here once the next one goes live.</p></div>';return;}
+    list.className='card rowlist';
+    list.innerHTML=pastCache.map(function(q,i){
+      var t=FORMATS[q.type]?q.type:'standard';
+      var meta=FORMATS[t].label+' · '+(t==='tenable'?'Top 10':q.count+(t==='worldies'?' shots':' questions'))+(q.savedAt?' · '+fmtDate(q.savedAt):'');
+      var right=q.played?'<span class="badge pitch num">✓ '+q.score+' pts'+(q.timeSeconds!==null&&q.timeSeconds!==undefined?' · '+fmtTime(q.timeSeconds):'')+'</span>'
+        :q.isCurrent?'<span class="badge">This week</span>':'<span class="chev" aria-hidden="true">›</span>';
+      var label=esc(q.title||'Untitled')+(q.played?', played':'');
+      return q.played?'<div class="row"><div class="row-main"><div class="row-title">'+esc(q.title||'Untitled')+'</div><div class="row-meta">'+esc(meta)+'</div></div>'+right+'</div>'
+        :'<button class="row" onclick="openPast('+i+')" aria-label="Play '+label+'"><div class="row-main"><div class="row-title">'+esc(q.title||'Untitled')+'</div><div class="row-meta">'+esc(meta)+'</div></div>'+right+'</button>';
+    }).join('');
+  }catch(e){list.innerHTML='<div class="empty"><div class="h2">Couldn’t load</div><p>Give it a moment and try again.</p><button class="btn small" style="margin-top:16px" onclick="loadPast()">Try Again</button></div>';}
+}
+async function openPast(i){
+  var it=pastCache[i];if(!it)return;if(it.isCurrent){go('play');return;}
+  setView('<div class="page-head"><button class="link" onclick="go(\'past\')">‹ Past games</button></div>'+loadingCard('Loading…'));
+  try{var d=await api('getArchivedQuiz',{id:it.id});if(!d.quiz||!quizSize(d.quiz))throw 0;fromArchive=true;showGameCard(d.quiz);}
+  catch(e){setView('<div class="page-head"><button class="link" onclick="go(\'past\')">‹ Past games</button></div><div class="card"><div class="empty"><div class="h2">Couldn’t load that game</div><p>Try again in a moment.</p></div></div>');}
 }
 
-// ── UTILS ─────────────────────────────────────────────────────
-function titleCase(s){if(!s)return'';return String(s).replace(/(^|[\s\-])(\S)/g,function(m,a,c){return a+c.toUpperCase();});}
-function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+// ── LEAGUE ───────────────────────────────────────────────────
+async function renderLeague(){
+  setView('<div class="page-head"><div class="eyebrow">Season</div><h1 class="h1">League</h1><p class="sub">Quiz: 3 pts an answer (1 with a hint). Tenable: 1 pt an answer, +'+TEN_BONUS+' for all 10. Worldies: 1 to 5 pts a shot, by distance.</p></div><div id="lg">'+loadingCard('Loading the table…')+'</div>');
+  try{
+    var d=await api('getLeague'),L=d.league||[],weeks=d.weeks||[],me=(playerName||rememberedName()).toLowerCase();
+    if(!L.length){$('lg').innerHTML='<div class="card"><div class="empty"><div class="h2">No points yet</div><p>Play this week’s game to get on the board.</p></div></div>';return;}
+    var recent=weeks.slice(-5),off=weeks.length-recent.length;
+    var html='<div class="card weeks-scroll"><table class="table"><thead><tr><th scope="col">#</th><th scope="col">Player</th>'+
+      recent.map(function(w,k){return '<th scope="col" class="w'+(k<recent.length-3?' old':'')+'" title="'+esc(w)+'"><span class="sr">'+esc(w)+'</span><span aria-hidden="true">W'+(weeks.indexOf(w)+1)+'</span></th>';}).join('')+
+      '<th scope="col" class="r">P</th><th scope="col" class="r">Pts</th></tr></thead><tbody>';
+    L.forEach(function(p){
+      var isMe=me&&p.name.toLowerCase()===me;
+      html+='<tr'+(isMe?' class="me"':'')+'><td class="pos num">'+p.position+'</td><td class="who">'+esc(p.name)+(isMe?'<span class="you">YOU</span>':'')+'</td>';
+      recent.forEach(function(w,k){var s=p.weekScores[off+k],tm=p.weekTimes?p.weekTimes[off+k]:null;
+        var best=s!==null&&L.every(function(o){var x=o.weekScores[off+k];return x===null||x<=s;});
+        html+='<td class="w'+(k<recent.length-3?' old':'')+'"><span class="wk num'+(s===null?' none':best?' top':'')+'" title="'+esc(w)+(tm!==null&&tm!==undefined?' · '+fmtTime(tm):'')+'">'+(s===null?'–':s)+'</span></td>';});
+      html+='<td class="r num" style="color:var(--text-2)">'+p.played+'</td><td class="r tot num">'+p.total+'</td></tr>';
+    });
+    html+='</tbody></table></div><p class="help" style="padding:10px 4px">W1, W2 and so on are the weeks in order. Green marks the top score that week. Ties on points go to games played, then the quicker Tenable time.</p>';
+    $('lg').innerHTML=html;
+  }catch(e){$('lg').innerHTML='<div class="card"><div class="empty"><div class="h2">Couldn’t load the league</div><p>Try again in a moment.</p><button class="btn small" style="margin-top:16px" onclick="renderLeague()">Try Again</button></div></div>';}
+}
 
-switchView('play');
+// ── CONFETTI (skipped with Reduce Motion) ────────────────────
+function confetti(){
+  if(reduced())return;var c=$('confetti'),x=c.getContext('2d');c.style.display='block';c.width=innerWidth;c.height=innerHeight;
+  var cols=['#241F20','#DA291C','#034694','#30D158','#FFFFFF'],P=[];
+  for(var i=0;i<110;i++)P.push({x:Math.random()*c.width,y:-10-Math.random()*200,w:6+Math.random()*5,h:3+Math.random()*3,r:Math.random()*6,v:(Math.random()-0.5)*0.15,vx:(Math.random()-0.5)*2.4,vy:2+Math.random()*3,c:cols[i%cols.length],a:1});
+  var f=0;(function d(){x.clearRect(0,0,c.width,c.height);var live=false;P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=p.v;if(f>80)p.a-=0.012;if(p.a<=0)return;live=true;x.save();x.globalAlpha=p.a;x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});f++;if(live&&f<200)requestAnimationFrame(d);else c.style.display='none';})();
+}
+
+// ── ADMIN ────────────────────────────────────────────────────
+var adminOK=false;
+function blankStd(){var r=[];for(var i=0;i<10;i++)r.push({question:'',answers:'',hint:'',imageUrl:''});return r;}
+function blankTen(){var it=[],st=[];for(var i=0;i<10;i++){it.push('');st.push('');}return{prompt:'',imageUrl:'',items:it,stats:st};}
+function blankW(n){var q=[];for(var i=0;i<(n||7);i++)q.push({question:'',tiers:['','','','','']});return{timer:25,questions:q};}
+var draft={format:'standard',title:'',std:blankStd(),ten:blankTen(),w:blankW()};
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}catch(e){}}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(d&&d.std&&d.ten&&d.w)draft=d;}catch(e){}}
+
+function renderAdmin(){
+  ['play','past','league'].forEach(function(t){$('tab-'+t).removeAttribute('aria-current');});
+  if(!adminOK){
+    setView('<div class="page-head"><h1 class="h1">Admin</h1><p class="sub">Set this week’s game and manage the league.</p></div>'+
+      '<div class="card pad"><label class="label" for="pw" style="margin-top:0">Password</label><input class="field" id="pw" type="password" autocomplete="current-password">'+
+      '<div class="msg err" id="pw-err" role="alert"></div><button class="btn" style="margin-top:6px" onclick="unlock()">Continue</button></div>');
+    var pw=$('pw');pw.focus();pw.addEventListener('keydown',function(e){if(e.key==='Enter')unlock();});return;
+  }
+  loadDraft();
+  setView('<div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><div class="eyebrow">Admin</div><h1 class="h1">This week’s game</h1></div><button class="btn secondary small" onclick="adminOK=false;renderAdmin()">Lock</button></div>'+
+    '<div class="card pad">'+
+      '<span class="label" style="margin-top:0" id="fmt-l">Format</span>'+
+      '<div class="seg" role="group" aria-labelledby="fmt-l">'+Object.keys(FORMATS).map(function(k){return '<button aria-pressed="'+(draft.format===k)+'" onclick="setFmt(\''+k+'\')">'+FORMATS[k].label+'</button>';}).join('')+'</div>'+
+      '<label class="label" for="ad-title">Week / title</label><input class="field" id="ad-title" placeholder="e.g. Week 5 · Worldies" value="'+esc(draft.title)+'" oninput="draft.title=this.value;saveDraft()">'+
+      '<p class="help">Past games and the league use the title to tell weeks apart. Re-saving the same title corrects that week.</p>'+
+    '</div>'+
+    '<div id="builder"></div>'+
+    '<div style="margin-top:16px"><button class="btn" id="save-btn" onclick="saveGame()">Save and Go Live</button><div style="text-align:center;margin-top:4px"><button class="link" style="color:var(--miss)" onclick="clearDraft()">Clear the builder</button></div></div>'+
+    '<div class="msg" id="save-msg" role="status"></div>'+
+    '<div class="group-label">Paste a game</div>'+
+    '<div class="card pad"><p class="help" style="margin-top:0">Paste a game written for you (for example by Claude) to fill everything in at once. Check it, then press Save and Go Live.</p>'+
+      '<label class="sr" for="imp">Game to paste</label><textarea class="field" id="imp" style="margin-top:10px" placeholder="Paste here"></textarea>'+
+      '<button class="btn secondary" style="margin-top:10px" onclick="importGame()">Fill In From Paste</button><div class="msg" id="imp-msg" role="status"></div></div>'+
+    '<div class="group-label">League</div>'+
+    '<div class="card pad"><p class="help" style="margin-top:0">Start a new season. This deletes every score and closes last season’s past games. It can’t be undone.</p>'+
+      '<div id="reset-area" style="margin-top:12px"><button class="btn danger" onclick="askReset()">Reset League Season</button></div><div class="msg" id="lg-msg" role="status"></div></div>');
+  renderBuilder();
+}
+function unlock(){if($('pw').value===ADMIN_PASSWORD){adminOK=true;renderAdmin();}else{$('pw-err').textContent='That password isn’t right.';$('pw').classList.add('error');}}
+function setFmt(f){draft.format=f;saveDraft();renderAdmin();}
+
+function renderBuilder(){
+  var b=$('builder'),f=draft.format;
+  if(f==='standard'){
+    b.innerHTML='<div class="card" style="margin-top:12px"><div class="pad" style="padding-bottom:8px"><div class="h2">Questions</div><p class="help">3 pts per answer, 1 pt after a hint. Separate other accepted answers with commas.</p></div>'+
+      draft.std.map(function(r,i){return '<div class="std-q"><div class="head"><span>Question '+(i+1)+'</span>'+(draft.std.length>1?'<button class="icon-btn" aria-label="Remove question '+(i+1)+'" onclick="draft.std.splice('+i+',1);saveDraft();renderBuilder()">×</button>':'')+'</div>'+
+        '<input class="field" aria-label="Question '+(i+1)+'" placeholder="Question" value="'+esc(r.question)+'" oninput="draft.std['+i+'].question=this.value;saveDraft()">'+
+        '<input class="field" aria-label="Accepted answers" placeholder="Accepted answers, comma separated" value="'+esc(r.answers)+'" oninput="draft.std['+i+'].answers=this.value;saveDraft()">'+
+        '<input class="field" aria-label="Hint" placeholder="Hint after 3 wrong tries (optional)" value="'+esc(r.hint)+'" oninput="draft.std['+i+'].hint=this.value;saveDraft()">'+
+        '<input class="field" aria-label="Image link" placeholder="Image link (optional)" value="'+esc(r.imageUrl)+'" oninput="draft.std['+i+'].imageUrl=this.value;saveDraft()"></div>';}).join('')+
+      '<div class="pad" style="padding-top:8px"><button class="btn secondary" onclick="draft.std.push({question:\'\',answers:\'\',hint:\'\',imageUrl:\'\'});saveDraft();renderBuilder()">Add Question</button></div></div>';
+  }else if(f==='tenable'){
+    var t=draft.ten;
+    b.innerHTML='<div class="card pad" style="margin-top:12px"><div class="h2">The list</div><p class="help">1 pt per answer, +'+TEN_BONUS+' for all 10. Surnames and small typos are accepted automatically. The number is shown once an answer is found.</p>'+
+      '<label class="label" for="ten-p">List question</label><input class="field" id="ten-p" placeholder="e.g. England’s all-time top 10 scorers" value="'+esc(t.prompt)+'" oninput="draft.ten.prompt=this.value;saveDraft()">'+
+      '<span class="label">Answers, 1 = top · other spellings after a comma · number (optional)</span>'+
+      t.items.map(function(v,i){return '<div class="ten-row"><span class="n">'+(i+1)+'</span><input class="field" aria-label="Answer '+(i+1)+'" value="'+esc(v)+'" oninput="draft.ten.items['+i+']=this.value;saveDraft()"><input class="field stat" aria-label="Number for answer '+(i+1)+'" placeholder="Number" value="'+esc(t.stats[i]||'')+'" oninput="draft.ten.stats['+i+']=this.value;saveDraft()"></div>';}).join('')+
+      '<label class="label" for="ten-img">Image link (optional)</label><input class="field" id="ten-img" value="'+esc(t.imageUrl)+'" oninput="draft.ten.imageUrl=this.value;saveDraft()"></div>';
+  }else{
+    var w=draft.w;
+    b.innerHTML='<div class="card" style="margin-top:12px"><div class="pad"><div class="h2">Shots</div><p class="help">For each question, list every correct answer you’ll accept, sorted by how obvious it is. One answer per line, other spellings after a comma. Anything not listed counts as wide.</p>'+
+      '<label class="label" for="w-timer">Seconds per question (0 for no timer)</label><input class="field" id="w-timer" type="number" min="0" max="120" inputmode="numeric" value="'+esc(w.timer)+'" oninput="draft.w.timer=Number(this.value)||0;saveDraft()" style="max-width:140px"></div>'+
+      w.questions.map(function(q,i){
+        var cnt=q.tiers.reduce(function(a,t){return a+String(t||'').split('\n').filter(function(l){return l.trim();}).length;},0);
+        return '<details class="admin-q"'+(i===0?' open':'')+'><summary><span class="q-n">'+(i+1)+'</span><div class="row-main"><div class="row-title">'+esc(q.question||'New question')+'</div><div class="row-meta">'+cnt+' answers</div></div><span class="chev" aria-hidden="true">›</span></summary><div class="body">'+
+          '<label class="label" style="margin-top:0" for="wq'+i+'">Question</label><input class="field" id="wq'+i+'" placeholder="e.g. Name a club that has won the FA Cup" value="'+esc(q.question)+'" oninput="draft.w.questions['+i+'].question=this.value;saveDraft()">'+
+          TIERS.map(function(t,ti){return '<label class="tier-label" for="wt'+i+'_'+ti+'">'+esc(t.name)+' <span>'+t.yds+' yds · '+t.pts+' pt'+(t.pts>1?'s':'')+(ti===0?' · the obvious ones':ti===4?' · the really obscure ones':'')+'</span></label><textarea class="field" id="wt'+i+'_'+ti+'" rows="3" oninput="draft.w.questions['+i+'].tiers['+ti+']=this.value;saveDraft()">'+esc(q.tiers[ti]||'')+'</textarea>';}).join('')+
+          (w.questions.length>1?'<button class="btn danger small" style="margin-top:14px" onclick="draft.w.questions.splice('+i+',1);saveDraft();renderBuilder()">Remove Question</button>':'')+
+        '</div></details>';
+      }).join('')+
+      '<div class="pad"><button class="btn secondary" onclick="draft.w.questions.push({question:\'\',tiers:[\'\',\'\',\'\',\'\',\'\']});saveDraft();renderBuilder()">Add Question</button></div></div>';
+  }
+}
+
+function splitAlts(s){return String(s||'').split(',').map(function(a){return a.trim();}).filter(Boolean);}
+function msg(id,t,ok){var m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'err');}
+function buildPayload(){
+  var title=String(draft.title||'').trim();if(!title)return{err:'Add a week / title first.'};
+  if(draft.format==='tenable'){
+    var t=draft.ten;if(!String(t.prompt).trim())return{err:'Add the list question.'};
+    var items=[];for(var k=0;k<10;k++){var a=splitAlts(t.items[k]);if(!a.length)return{err:'Answer '+(k+1)+' is empty. Tenable needs all 10.'};items.push({answers:a,stat:String(t.stats[k]||'').trim()});}
+    return{body:{type:'tenable',title:title,prompt:t.prompt.trim(),imageUrl:String(t.imageUrl||'').trim(),items:items}};
+  }
+  if(draft.format==='worldies'){
+    var qs=[];for(var i=0;i<draft.w.questions.length;i++){var q=draft.w.questions[i];if(!String(q.question).trim())continue;
+      var tiers=q.tiers.map(function(tx){return String(tx||'').split('\n').map(splitAlts).filter(function(a){return a.length;});});
+      if(!tiers.some(function(t){return t.length;}))return{err:'“'+q.question+'” has no answers yet.'};
+      qs.push({question:q.question.trim(),tiers:tiers});}
+    if(!qs.length)return{err:'Add at least one question.'};
+    return{body:{type:'worldies',title:title,timer:Number(draft.w.timer)||0,questions:qs}};
+  }
+  var std=draft.std.filter(function(r){return String(r.question).trim();}).map(function(r){return{question:r.question.trim(),answers:splitAlts(r.answers),hint:String(r.hint||'').trim(),imageUrl:String(r.imageUrl||'').trim()};});
+  if(!std.length)return{err:'Add at least one question.'};
+  for(var j=0;j<std.length;j++)if(!std[j].answers.length)return{err:'Question '+(j+1)+' needs an answer.'};
+  return{body:{type:'standard',title:title,questions:std}};
+}
+async function saveGame(){
+  var p=buildPayload();if(p.err){msg('save-msg',p.err,false);return;}
+  var b=$('save-btn');b.disabled=true;b.innerHTML='<span class="spin" aria-hidden="true"></span>Saving';
+  try{var r=await api('saveQuiz',p.body);if(r&&r.error)throw new Error(r.error);try{localStorage.removeItem(QUIZ_CACHE_KEY);}catch(e){}msg('save-msg','Live now at papanewquizzes.com.',true);}
+  catch(e){msg('save-msg','Couldn’t save. Check your connection and try again.',false);}
+  b.disabled=false;b.textContent='Save and Go Live';
+}
+function clearDraft(){
+  var m=$('save-msg');m.className='msg';
+  m.innerHTML='Clear everything in the builder? <button class="link" onclick="doClear()">Clear</button> <button class="link" onclick="$(\'save-msg\').textContent=\'\'">Cancel</button>';
+}
+function doClear(){var f=draft.format;draft={format:f,title:'',std:blankStd(),ten:blankTen(),w:blankW()};saveDraft();renderAdmin();}
+function askReset(){$('reset-area').innerHTML='<p class="help" style="margin:0 0 10px;font-size:15px;color:var(--text)">Delete every score for this season?</p><div class="btn-row"><button class="btn danger" onclick="doReset()">Delete All Scores</button><button class="btn secondary" onclick="renderAdmin()">Cancel</button></div>';}
+async function doReset(){try{await api('resetLeague');$('reset-area').innerHTML='';msg('lg-msg','New season started.',true);}catch(e){msg('lg-msg','Couldn’t reset. Try again.',false);}}
+
+// Paste format: JSON like {"type":"worldies","title":"...","timer":25,"questions":[{"question":"...","tiers":[["A","B"],...]}]}
+// For Worldies, each tier is a list of answers; an answer can be "Main name, other spelling".
+function importGame(){
+  var raw=$('imp').value.trim();if(!raw){msg('imp-msg','Paste a game first.',false);return;}
+  var g;try{g=JSON.parse(raw);}catch(e){msg('imp-msg','That doesn’t look like a game. Paste the whole block, including the first { and last }.',false);return;}
+  var t=FORMATS[g.type]?g.type:'standard';draft.format=t;draft.title=g.title||'';
+  var join=function(a){return Array.isArray(a)?a.join(', '):String(a||'');};
+  if(t==='worldies'){draft.w={timer:g.timer===undefined?25:Number(g.timer)||0,questions:(g.questions||[]).map(function(q){var tiers=[0,1,2,3,4].map(function(k){return((q.tiers||[])[k]||[]).map(join).join('\n');});return{question:q.question||'',tiers:tiers};})};}
+  else if(t==='tenable'){var it=(g.items||[]).slice(0,10);draft.ten={prompt:g.prompt||'',imageUrl:g.imageUrl||'',items:[0,1,2,3,4,5,6,7,8,9].map(function(k){return it[k]?join(it[k].answers||it[k]):'';}),stats:[0,1,2,3,4,5,6,7,8,9].map(function(k){return it[k]&&it[k].stat?it[k].stat:'';})};}
+  else{draft.std=(g.questions||[]).map(function(q){return{question:q.question||'',answers:join(q.answers),hint:q.hint||'',imageUrl:q.imageUrl||''};});}
+  saveDraft();renderAdmin();msg('save-msg','Filled in from your paste. Check it, then Save and Go Live.',true);
+}
+
+// ── START ────────────────────────────────────────────────────
+if(location.hash==='#admin')go('admin');else go('play');
 </script>
 </body>
 </html>
