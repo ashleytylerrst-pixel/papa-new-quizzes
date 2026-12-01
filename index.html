@@ -122,6 +122,22 @@ button{cursor:pointer;}
 .art-path em{font-style:normal;color:var(--grey-d);width:88px;text-align:right;font-size:13px;}
 .art-path i{display:block;width:120px;height:12px;border-radius:6px;background:rgba(255,255,255,0.16);}
 .art-q{font-family:var(--display);font-size:56px;font-weight:700;align-self:center;}
+.art-tl{width:min(440px,88%);padding:0 0 8px;text-align:left;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent);}
+.art-tl .st{grid-template-columns:64px 22px 1fr;}
+.art-tl .st .yr{font-size:22px;color:var(--white);}
+.art-tl .st .rail::before{background:var(--line-d);}
+.art-tl .st:last-child .rail::before{bottom:0;height:auto;}
+.art-tl .st .dot{box-shadow:0 0 0 3px var(--black);}
+.art-tl .st .club{padding-bottom:26px;}
+.art-tl .st .club b{font-size:21px;color:var(--white);}
+.art-tl .st .club small{color:var(--grey-d);font-size:14px;}
+.art-tl .st.loan .yr{color:var(--grey-d);}
+.art-tl .st.loan .club b{color:var(--grey-5);}
+.art-tl .st.loan .club::before{border-color:var(--line-d);}
+.art-tl .st.lock .yr,.art-tl .st.lock .club b{color:var(--grey-2);}
+.art-tl .st.lock .dot{background:var(--black);border-color:var(--grey-2);}
+.art-tl .bar{display:block;width:150px;height:14px;border-radius:7px;background:var(--ink-2);margin-top:6px;}
+.art-tl .who{font-family:var(--display);font-size:15px;color:var(--grey-d);margin:0 0 18px 86px;}
 .art-clues{width:min(420px,88%);display:flex;flex-direction:column;gap:8px;padding-bottom:40px;text-align:left;}
 .art-clues div{border-radius:14px;padding:14px 16px;background:var(--ink);border:1px solid var(--line-d);font-size:15px;}
 .art-clues div small{display:block;font-size:12px;font-weight:600;color:var(--grey-d);letter-spacing:0.02em;}
@@ -531,7 +547,16 @@ function heroArt(q){
     '<div class="callout" aria-hidden="true">Goal!<small>Worldie, 50 yards</small></div>';
   if(t==='tenable')return '<div class="art-slots" aria-hidden="true">'+[1,2,3,4,5,6].map(function(n){return '<div'+(n===1||n===2||n===4?' class="on"':'')+'><b>'+n+'</b><span>'+(n===1||n===2||n===4?'● ● ● ● ●':'')+'</span></div>';}).join('')+'</div>';
   if(t==='picture')return '<div class="art-focus" aria-hidden="true"></div><span class="art-chip" aria-hidden="true">5 pts</span>';
-  if(t==='career')return '<div class="art-path" aria-hidden="true"><div><em>Club 1</em><span></span><i></i></div><div><em>Club 2</em><span></span><i></i></div><div><em>Club 3</em><span></span><i style="opacity:.5"></i></div><div class="art-q">?</div></div>';
+  if(t==='career'){
+    // A teaser of player 1: the two clubs the game opens with anyway, then the hidden rest
+    var x=(q.questions||[])[0],items=x?(x.clubs||[]):[],show=Math.min(2,items.length),h='';
+    for(var k=0;k<show;k++){var ci=clubInfo(items[k]),sub=ci.loan?('Loan'+(ci.country?', '+ci.country:'')):ci.country;
+      h+='<div class="st'+(ci.loan?' loan':'')+'"><div class="yr">'+esc(items[k].years||'')+'</div><div class="rail"><i class="dot"'+dotStyle(ci)+'></i></div><div class="club"><b>'+esc(ci.name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div></div>';}
+    if(!show)for(var e=0;e<2;e++)h+='<div class="st"><div class="yr">&nbsp;</div><div class="rail"><i class="dot" style="background:var(--light)"></i></div><div class="club"><span class="bar"></span></div></div>';
+    var left=Math.max(3,Math.min(4,items.length-show));
+    for(var m=0;m<left;m++)h+='<div class="st lock"><div class="yr">?</div><div class="rail"><i class="dot"></i></div><div class="club"><b>Club '+((show||2)+m+1)+'</b></div></div>';
+    return '<div class="art-tl" aria-hidden="true">'+(show?'<p class="who">Player 1 starts here</p>':'')+'<div class="tl" style="padding:0">'+h+'</div></div>';
+  }
   if(t==='whoami')return '<div class="art-clues" aria-hidden="true"><div><small>Clue 1, 5 points</small>The first clue appears here.</div><div class="off"><small>Clue 2, 4 points</small>Locked</div><div class="off"><small>Clue 3, 3 points</small>Locked</div></div>';
   if(t==='hol')return '<div class="art-hol" aria-hidden="true"><div><b>260</b><small>This one</small></div><div class="q"><b>?</b><small>Higher or lower</small></div></div>';
   return '<div class="art-dots" aria-hidden="true">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<span'+(n<4?' class="on"':'')+'>'+n+'</span>';}).join('')+'</div>';
