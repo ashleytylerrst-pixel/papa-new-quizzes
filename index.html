@@ -13,6 +13,9 @@
   --blue:#0071E3; --link:#0066CC; --link-d:#2997FF;
   --good:#1B6B38; --good-soft:rgba(27,107,56,0.1); --good-d:#30D158;
   --bad:#C4001A; --bad-soft:rgba(196,0,26,0.08);
+  --grey-2:#424245; --grey-3:#8E8E93; --grey-4:#86868B; --grey-5:#D2D2D7; --grey-6:#E8E8ED; --ink-2:#2C2C2E; --line-d:#333336; --nav:#161617;
+  --turf-a:#EEF2EE; --turf-b:#E6ECE7;
+  --club-1:#F5F5F7; --club-2:#DA291C; --club-3:#2B6CC4;
   --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;
   --display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;
 }
@@ -31,14 +34,17 @@ button{cursor:pointer;}
 /* ── GLOBAL NAV ─────────────────────────────────────────────── */
 .gnav{position:sticky;top:0;z-index:60;height:48px;background:rgba(22,22,23,0.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);}
 .gnav-in{max-width:1024px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;}
-.mark{display:flex;flex-direction:column;gap:3px;color:#F5F5F7;font-size:14px;font-weight:600;letter-spacing:-0.01em;min-height:44px;justify-content:center;}
+.mark{display:flex;flex-direction:column;gap:3px;color:var(--light);font-size:14px;font-weight:600;letter-spacing:-0.01em;min-height:44px;justify-content:center;}
 .mark i{display:flex;gap:2px;}.mark i b{width:12px;height:2px;border-radius:1px;display:block;}
 .gnav nav{display:flex;}
-.gnav nav a{color:#E8E8ED;font-size:13px;padding:0 12px;min-height:44px;display:flex;align-items:center;opacity:0.8;}
+.gnav nav a{color:var(--grey-6);font-size:13px;padding:0 12px;min-height:44px;display:flex;align-items:center;opacity:0.8;}
 .gnav nav a:hover,.gnav nav a[aria-current]{opacity:1;}
 .gnav nav a[aria-current]{font-weight:600;}
 @media (max-width:420px){.gnav nav a{padding:0 9px;}}
-@media (prefers-reduced-transparency: reduce){.gnav,.subnav{backdrop-filter:none!important;background:#161617!important;}.subnav{background:#fff!important;}}
+@media (prefers-reduced-transparency: reduce){.gnav,.subnav{backdrop-filter:none!important;background:var(--nav)!important;}.subnav{background:var(--white)!important;}}
+
+/* club stripe */
+.c1{background:var(--club-1);}.c2{background:var(--club-2);}.c3{background:var(--club-3);}
 
 /* ── SUB NAV (page title bar like Apple product pages) ──────── */
 .subnav{position:sticky;top:48px;z-index:50;background:rgba(255,255,255,0.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep);}
@@ -60,11 +66,12 @@ button{cursor:pointer;}
 
 /* ── BUTTONS ────────────────────────────────────────────────── */
 .ctas{display:flex;gap:14px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:980px;font-size:17px;border:1px solid var(--blue);background:var(--blue);color:#fff;white-space:nowrap;}
-.pill:hover{filter:brightness(1.08);}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:980px;font-size:17px;border:1px solid var(--ink);background:var(--ink);color:var(--white);white-space:nowrap;}
+.pill:hover{opacity:0.85;}
+.dark .pill{background:var(--white);border-color:var(--white);color:var(--ink);}
 .pill:disabled{opacity:0.4;cursor:not-allowed;}
-.pill.ghost{background:transparent;color:var(--link);border-color:var(--link);}
-.dark .pill.ghost{color:var(--link-d);border-color:var(--link-d);}
+.pill.ghost{background:transparent;color:var(--ink);border-color:var(--ink);}
+.dark .pill.ghost{background:transparent;color:var(--white);border-color:var(--white);}
 .pill.small{min-height:36px;font-size:15px;padding:0 16px;}
 .pill.wide{width:100%;}
 .pill.quiet{background:var(--fill);border-color:transparent;color:var(--ink);}
@@ -76,15 +83,17 @@ button{cursor:pointer;}
 /* ── HOME TILES ─────────────────────────────────────────────── */
 .stack{display:flex;flex-direction:column;gap:12px;padding-bottom:12px;}
 .tile{position:relative;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;}
-.tile.dark{background:var(--black);color:#F5F5F7;}
+.tile.dark{background:var(--black);color:var(--light);}
 .tile.light{background:var(--light);}
 .tile .copy{padding:52px 20px 0;position:relative;z-index:2;max-width:760px;}
 .tile .art{width:100%;margin-top:28px;flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative;}
 .hero{min-height:660px;}
-.hero.dark{background:linear-gradient(180deg,#000 55%,#0B1F12 100%);}
+.hero.dark{background:var(--black);}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px;}
 .grid .tile{min-height:520px;}
 @media (max-width:734px){.grid{grid-template-columns:1fr;padding:0;}.hero{min-height:540px;}.grid .tile{min-height:440px;}.tile .copy{padding-top:40px;}}
+#last-tile{justify-content:center;}
+#last-tile .copy{padding-bottom:52px;}
 .credit{font-size:12px;color:var(--grey);padding:8px 16px 14px;position:relative;z-index:2;}
 .dark .credit{color:var(--grey-d);}
 .cover{width:min(760px,100%);aspect-ratio:16/9;object-fit:cover;display:block;border-radius:18px 18px 0 0;}
@@ -95,62 +104,62 @@ button{cursor:pointer;}
 .svg-art .ln{fill:none;stroke:rgba(255,255,255,0.22);stroke-width:1.2;}
 .svg-art .trail{fill:none;stroke:var(--good-d);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:6 7;}
 .svg-art .yds{font-family:var(--display);font-weight:700;fill:var(--good-d);}
-.callout{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);padding:10px 18px;border-radius:14px;font-family:var(--display);font-weight:700;font-size:22px;color:#fff;opacity:0;animation:callout 6s infinite;}
+.callout{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);padding:10px 18px;border-radius:14px;font-family:var(--display);font-weight:700;font-size:22px;color:var(--white);opacity:0;animation:callout 6s infinite;}
 .callout small{display:block;font-size:13px;font-weight:600;color:var(--good-d);letter-spacing:0.02em;}
 @keyframes callout{0%,48%{opacity:0;transform:translate(-50%,8px);}55%,88%{opacity:1;transform:translate(-50%,0);}100%{opacity:0;}}
 @keyframes draw{0%,12%{stroke-dashoffset:100;}50%,100%{stroke-dashoffset:0;}}
 .art-slots{width:min(380px,86%);display:flex;flex-direction:column;gap:6px;padding-bottom:40px;}
 .art-slots div{display:flex;align-items:center;gap:12px;height:38px;border-radius:10px;background:rgba(255,255,255,0.1);padding:0 14px;font-size:15px;text-align:left;}
 .art-slots div b{width:22px;color:var(--grey-d);font-weight:600;}
-.art-slots div.on{background:#F5F5F7;color:var(--ink);}
+.art-slots div.on{background:var(--light);color:var(--ink);}
 .art-slots div.on b{color:var(--grey);}
-.art-focus{width:min(360px,80%);aspect-ratio:4/5;border-radius:24px 24px 0 0;background:radial-gradient(circle at 50% 38%,#8E8E93 0 18%,transparent 19%),radial-gradient(ellipse at 50% 100%,#8E8E93 0 42%,transparent 43%),#2C2C2E;filter:blur(14px);animation:focus 7s ease-in-out infinite;}
+.art-focus{width:min(360px,80%);aspect-ratio:4/5;border-radius:24px 24px 0 0;background:radial-gradient(circle at 50% 38%,var(--grey-3) 0 18%,transparent 19%),radial-gradient(ellipse at 50% 100%,var(--grey-3) 0 42%,transparent 43%),var(--ink-2);filter:blur(14px);animation:focus 7s ease-in-out infinite;}
 @keyframes focus{0%,15%{filter:blur(14px);}65%,85%{filter:blur(2px);}100%{filter:blur(14px);}}
-.art-chip{position:absolute;top:18px;left:50%;transform:translateX(70px);background:rgba(255,255,255,0.14);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:980px;}
+.art-chip{position:absolute;top:18px;left:50%;transform:translateX(70px);background:rgba(255,255,255,0.14);color:var(--white);font-size:13px;font-weight:600;padding:5px 10px;border-radius:980px;}
 .art-path{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding-bottom:40px;}
 .art-path div{display:flex;align-items:center;gap:12px;font-size:17px;}
-.art-path span{width:12px;height:12px;border-radius:50%;background:#F5F5F7;}
+.art-path span{width:12px;height:12px;border-radius:50%;background:var(--light);}
 .art-path em{font-style:normal;color:var(--grey-d);width:88px;text-align:right;font-size:13px;}
 .art-path i{display:block;width:120px;height:12px;border-radius:6px;background:rgba(255,255,255,0.16);}
 .art-q{font-family:var(--display);font-size:56px;font-weight:700;align-self:center;}
 .art-clues{width:min(420px,88%);display:flex;flex-direction:column;gap:8px;padding-bottom:40px;text-align:left;}
-.art-clues div{border-radius:14px;padding:14px 16px;background:#1D1D1F;border:1px solid #333336;font-size:15px;}
+.art-clues div{border-radius:14px;padding:14px 16px;background:var(--ink);border:1px solid var(--line-d);font-size:15px;}
 .art-clues div small{display:block;font-size:12px;font-weight:600;color:var(--grey-d);letter-spacing:0.02em;}
-.art-clues div.off{background:transparent;border-style:dashed;color:#8E8E93;}
+.art-clues div.off{background:transparent;border-style:dashed;color:var(--grey-3);}
 .art-hol{display:flex;gap:12px;justify-content:center;padding:0 20px 44px;width:100%;}
-.art-hol div{flex:1;max-width:200px;background:#1D1D1F;border-radius:22px;padding:22px 12px;}
+.art-hol div{flex:1;max-width:200px;background:var(--ink);border-radius:22px;padding:22px 12px;}
 .art-hol b{display:block;font-family:var(--display);font-size:52px;font-weight:700;}
 .art-hol small{color:var(--grey-d);font-size:13px;}
 .art-hol .q b{color:var(--link-d);}
 .art-dots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:420px;padding:0 20px 48px;}
 .art-dots span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:rgba(255,255,255,0.12);}
-.art-dots span.on{background:#F5F5F7;color:var(--ink);}
+.art-dots span.on{background:var(--light);color:var(--ink);}
 
 /* podium + lists inside tiles */
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:0 20px;}
 .pod{width:110px;text-align:center;}
 .pod .who{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pod .ppts{font-size:15px;color:var(--grey);margin-bottom:10px;}
-.pod .bar{background:var(--ink);color:#fff;border-radius:16px 16px 0 0;display:flex;justify-content:center;padding-top:14px;font-family:var(--display);font-weight:700;font-size:28px;}
-.pod.p1 .bar{height:200px;}.pod.p2 .bar{height:145px;background:#424245;}.pod.p3 .bar{height:100px;background:#6E6E73;}
+.pod .bar{background:var(--ink);color:var(--white);border-radius:16px 16px 0 0;display:flex;justify-content:center;padding-top:14px;font-family:var(--display);font-weight:700;font-size:28px;}
+.pod.p1 .bar{height:200px;}.pod.p2 .bar{height:145px;background:var(--grey-2);}.pod.p3 .bar{height:100px;background:var(--grey);}
 .tile-list{width:min(440px,88%);text-align:left;padding-bottom:40px;}
 .tile-list a,.tile-list div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--sep-d);font-size:17px;}
 .light .tile-list a,.light .tile-list div{border-color:var(--sep);}
 .tile-list span{font-size:13px;color:var(--grey-d);white-space:nowrap;}
 .light .tile-list span{color:var(--grey);}
 .tile-list b{font-size:13px;font-weight:600;color:var(--good-d);white-space:nowrap;}
-.big-stat{font-family:var(--display);font-size:96px;font-weight:700;line-height:1;padding-bottom:56px;}
 
 /* ── PAGES ──────────────────────────────────────────────────── */
 .page-hero{text-align:center;padding:64px 20px 28px;max-width:820px;margin:0 auto;}
 .page-hero .sub-hero{margin-top:10px;}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 64px;}
-.how{max-width:980px;margin:0 auto;padding:56px 20px 72px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}
-.how .big{font-family:var(--display);font-size:56px;font-weight:700;line-height:1;}
-.how h3{font-family:var(--display);font-size:24px;font-weight:600;margin:14px 0 6px;}
-.how p{color:var(--grey);}
-@media (max-width:734px){.how{grid-template-columns:1fr;gap:28px;}}
-.band{background:var(--black);color:#F5F5F7;text-align:center;padding:72px 20px;}
+.steps{max-width:680px;margin:0 auto;padding:56px 20px 72px;}
+.steps ol{list-style:none;counter-reset:step;margin-top:20px;}
+.steps li{counter-increment:step;display:grid;grid-template-columns:40px 1fr;column-gap:12px;padding:20px 0;border-top:1px solid var(--sep);}
+.steps li::before{content:counter(step);grid-row:span 2;font-family:var(--display);font-size:24px;font-weight:600;color:var(--grey);}
+.steps h3{font-family:var(--display);font-size:21px;font-weight:600;}
+.steps p{color:var(--grey);margin-top:4px;}
+.band{background:var(--black);color:var(--light);text-align:center;padding:72px 20px;}
 
 /* ── CARDS & FORMS (game, admin) ─────────────────────────────── */
 .card{background:var(--light);border-radius:28px;overflow:hidden;}
@@ -159,7 +168,7 @@ button{cursor:pointer;}
 @media (max-width:734px){.card{border-radius:22px;}.pad{padding:20px;}}
 .field{width:100%;min-width:0;min-height:50px;background:var(--white);border:1.5px solid rgba(0,0,0,0.12);border-radius:12px;padding:12px 16px;font-size:17px;outline:none;}
 .field:focus{border-color:var(--blue);}
-.field::placeholder{color:#86868B;}
+.field::placeholder{color:var(--grey-4);}
 .field.error{border-color:var(--bad);}
 textarea.field{min-height:96px;resize:vertical;font-size:15px;line-height:1.4;}
 .label{display:block;font-size:13px;font-weight:600;color:var(--grey);margin:18px 0 6px;}
@@ -182,7 +191,7 @@ textarea.field{min-height:96px;resize:vertical;font-size:15px;line-height:1.4;}
 .status .v{font-family:var(--display);font-size:32px;font-weight:700;line-height:1.1;}
 .status .v span{color:var(--grey);font-weight:400;}
 .timebar{height:4px;background:rgba(0,0,0,0.08);}
-.timebar i{display:block;height:100%;background:var(--ink);transition:width .2s linear;}
+.timebar i{display:block;height:100%;background:var(--ink);}
 .timebar.low i{background:var(--bad);}
 .q-title{font-family:var(--display);font-size:28px;font-weight:600;line-height:1.18;padding:22px 24px 6px;}
 @media (max-width:734px){.q-title{font-size:24px;padding:18px 20px 6px;}.status{padding:16px 20px 12px;}}
@@ -221,30 +230,30 @@ textarea.field{min-height:96px;resize:vertical;font-size:15px;line-height:1.4;}
 .slot .n{width:22px;font-weight:700;color:var(--grey);}
 .slot .nm{flex:1;font-weight:500;}
 .slot .st{font-size:13px;font-weight:600;color:var(--grey);}
-.slot.found{background:var(--ink);color:#fff;}
+.slot.found{background:var(--ink);color:var(--white);}
 .slot.found .n,.slot.found .st{color:rgba(255,255,255,0.7);}
 .slot.missed .nm{color:var(--grey);}
 
 /* worldies pitch */
-.turf{background:repeating-linear-gradient(180deg,#EEF2EE 0 28px,#E6ECE7 28px 56px);position:relative;}
+.turf{background:repeating-linear-gradient(180deg,var(--turf-a) 0 28px,var(--turf-b) 28px 56px);position:relative;}
 .pitch-svg{display:block;width:100%;height:auto;}
 .pitch-svg .ln{fill:none;stroke:rgba(27,107,56,0.4);stroke-width:0.45;}
 .pitch-svg .goalbar{fill:var(--ink);}
-.pitch-svg .ball{fill:var(--ink);stroke:#fff;stroke-width:0.5;}
+.pitch-svg .ball{fill:var(--ink);stroke:var(--white);stroke-width:0.5;}
 .pitch-svg .mark{fill:var(--good);}
-.pitch-svg .mark-t{fill:#fff;font-size:2.6px;font-weight:700;font-family:var(--font);}
+.pitch-svg .mark-t{fill:var(--white);font-size:2.6px;font-weight:700;font-family:var(--font);}
 .pitch-svg .zone-t{fill:var(--ink);opacity:0.8;font-size:2.4px;font-weight:600;font-family:var(--font);}
 .call-wrap{position:absolute;left:0;right:0;top:44%;text-align:center;pointer-events:none;}
-.call{display:inline-block;font-family:var(--display);font-size:30px;font-weight:800;padding:6px 16px;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.12);}
+.call{display:inline-block;font-family:var(--display);font-size:30px;font-weight:800;padding:6px 16px;border-radius:14px;background:var(--white);box-shadow:0 4px 16px rgba(0,0,0,0.12);}
 .call.good{color:var(--good);}
 .call.bad{color:var(--bad);}
 .call small{display:block;font-size:13px;font-weight:600;color:var(--grey);}
 .tiers{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
 
 /* picture round */
-.pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:#D2D2D7;}
+.pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--grey-5);}
 .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;will-change:filter,transform;}
-.pic .chip{position:absolute;top:14px;right:14px;background:rgba(0,0,0,0.62);color:#fff;font-size:15px;font-weight:700;padding:6px 12px;border-radius:980px;}
+.pic .chip{position:absolute;top:14px;right:14px;background:rgba(0,0,0,0.62);color:var(--white);font-size:15px;font-weight:700;padding:6px 12px;border-radius:980px;}
 .pic-credit{font-size:12px;color:var(--grey);padding:8px 24px 0;}
 
 /* reveal games (career path, who am i) */
@@ -258,7 +267,8 @@ textarea.field{min-height:96px;resize:vertical;font-size:15px;line-height:1.4;}
 
 /* higher or lower */
 .hol{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:16px 20px 4px;}
-.hol .c{background:var(--white);border-radius:22px;padding:22px 12px;text-align:center;min-height:170px;display:flex;flex-direction:column;justify-content:center;}
+.hol .c{padding:22px 12px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;}
+.hol{border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);margin:16px 20px 4px;padding:0;}
 .hol .c .v{font-family:var(--display);font-size:48px;font-weight:700;line-height:1;}
 .hol .c .nm{font-size:17px;font-weight:600;margin-top:10px;}
 .hol .c .k{font-size:13px;color:var(--grey);margin-top:2px;}
@@ -270,18 +280,18 @@ textarea.field{min-height:96px;resize:vertical;font-size:15px;line-height:1.4;}
 .result-top{text-align:center;padding:36px 24px 6px;}
 .result-big{font-family:var(--display);font-size:88px;font-weight:700;line-height:1;margin:6px 0;}
 .verdict{font-family:var(--display);font-size:24px;font-weight:600;margin-top:8px;}
-.share{background:#000;color:#fff;border-radius:22px;padding:28px 20px;text-align:center;margin:0 24px 20px;position:relative;overflow:hidden;}
+.share{background:var(--black);color:var(--white);border-radius:28px;padding:28px 20px;text-align:center;margin:14px 0 0;position:relative;overflow:hidden;}
 .share .stripe{position:absolute;left:0;right:0;top:0;height:4px;display:flex;}
 .share .stripe i{flex:1;}
-.share .t{font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:#A1A1A6;font-weight:600;}
-.share .w{font-size:15px;color:#D2D2D7;margin-top:4px;}
+.share .t{font-size:13px;letter-spacing:0.06em;text-transform:uppercase;color:var(--grey-d);font-weight:600;}
+.share .w{font-size:15px;color:var(--grey-5);margin-top:4px;}
 .share .n{font-size:22px;font-weight:700;margin-top:10px;}
 .share .s{font-family:var(--display);font-size:56px;font-weight:700;line-height:1.05;}
 .share .d{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0;}
-.share .d i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-style:normal;background:rgba(255,255,255,0.14);color:#D2D2D7;}
-.share .d i.on{background:#30D158;color:#000;}
-.share .d i.half{background:#fff;color:#000;}
-.share .f{font-size:12px;color:#A1A1A6;}
+.share .d i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-style:normal;background:rgba(255,255,255,0.14);color:var(--grey-5);}
+.share .d i.on{background:var(--good-d);color:var(--black);}
+.share .d i.half{background:var(--white);color:var(--black);}
+.share .f{font-size:12px;color:var(--grey-d);}
 .review .q{display:flex;gap:12px;}
 .review .ra{font-size:15px;color:var(--grey);margin-top:2px;}
 .review .ok .ra{color:var(--good);}
@@ -296,7 +306,7 @@ details.sheet summary::-webkit-details-marker{display:none;}
 .li-main{flex:1;min-width:0;}
 .li-title{font-weight:600;}
 .li-meta{font-size:13px;color:var(--grey);margin-top:2px;}
-.chev{color:var(--grey);font-size:22px;}
+.chev{color:var(--grey);flex-shrink:0;}
 .table{width:100%;border-collapse:collapse;}
 .table th{font-size:13px;font-weight:600;color:var(--grey);text-align:left;padding:14px 8px;border-bottom:1px solid var(--sep);}
 .table td{padding:16px 8px;border-bottom:1px solid var(--sep);}
@@ -308,7 +318,7 @@ details.sheet summary::-webkit-details-marker{display:none;}
 .table .who{font-weight:600;}
 .table .tot{font-family:var(--display);font-weight:700;font-size:22px;}
 .table tr.me td{background:rgba(0,113,227,0.06);}
-.you{font-size:11px;font-weight:700;background:var(--ink);color:#fff;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px;}
+.you{font-size:11px;font-weight:700;background:var(--ink);color:var(--white);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px;}
 .wk{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border-radius:9px;font-size:13px;font-weight:600;background:var(--white);}
 .wk.top{background:var(--good-soft);color:var(--good);}
 .wk.none{background:none;color:var(--grey);}
@@ -337,7 +347,7 @@ details.adq>summary::-webkit-details-marker{display:none;}
 details.adq .body{padding:0 24px 18px;}
 
 .spin{display:inline-block;width:18px;height:18px;border:2px solid rgba(0,0,0,0.15);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px;}
-.dark .spin{border-color:rgba(255,255,255,0.2);border-top-color:#fff;}
+.dark .spin{border-color:rgba(255,255,255,0.2);border-top-color:var(--white);}
 @keyframes spin{to{transform:rotate(360deg);}}
 .loading{padding:56px 20px;text-align:center;color:var(--grey);}
 .empty{text-align:center;padding:48px 24px;}
@@ -346,21 +356,19 @@ details.adq .body{padding:0 24px 18px;}
 .foot{background:var(--light);color:var(--grey);font-size:12px;line-height:1.5;padding:20px 16px 40px;}
 .foot-in{max-width:980px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;}
 .foot .link{font-size:12px;color:var(--grey);min-height:32px;}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;display:none;}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;}.callout{opacity:1;}}
 </style>
 </head>
 <body>
-<canvas id="confetti" aria-hidden="true"></canvas>
 <header class="gnav">
   <div class="gnav-in">
-    <a class="mark" href="#/" aria-label="Papa New Quizzes, home">Papa New Quizzes<i aria-hidden="true"><b style="background:#F5F5F7"></b><b style="background:#DA291C"></b><b style="background:#2B6CC4"></b></i></a>
+    <a class="mark" href="#/" aria-label="Papa New Quizzes, home">Papa New Quizzes<i aria-hidden="true"><b class="c1"></b><b class="c2"></b><b class="c3"></b></i></a>
     <nav aria-label="Sections"><a href="#/" data-nav="home">Play</a><a href="#/past" data-nav="past">Past</a><a href="#/league" data-nav="league">League</a></nav>
   </div>
 </header>
 <main id="view" tabindex="-1"></main>
 <footer class="foot"><div class="foot-in">
-  <span>Papa New Quizzes · A weekly football quiz for friends. Photos are credited where they appear.</span>
+  <span>Papa New Quizzes. A weekly football quiz for friends. Photos are credited where they appear.</span>
   <a class="link" href="#/admin">Admin</a>
 </div></footer>
 
@@ -433,6 +441,9 @@ function editDist(a,b){
 function typoOk(g,t){if(g.length<4||t.length<4)return g===t;return editDist(g,t)<=(t.length>=9?2:1);}
 var GENERIC={stadium:1,park:1,road:1,lane:1,ground:1,arena:1,field:1,city:1,united:1,town:1,the:1,fc:1,afc:1,rovers:1,athletic:1,wanderers:1,county:1,albion:1,villa:1,hotspur:1};
 function sharedLast(entries){var c={};entries.forEach(function(alts){var seen={};alts.forEach(function(a){var w=normAns(a).split(' '),l=w[w.length-1];if(l&&!seen[l]){seen[l]=1;c[l]=(c[l]||0)+1;}});});var s={};for(var k in c)if(c[k]>1)s[k]=1;return s;}
+// A different first name only counts if it's a short form or typo of the right one: Andy/Andrew, Gabi/Gabriel, Kieran/Kieron. Not Ashley for Andy.
+var NICK={mike:'michael',mick:'michael',micky:'michael',bob:'robert',bobby:'robert',rob:'robert',robbie:'robert',bill:'william',billy:'william',will:'william',jim:'james',jimmy:'james',tony:'anthony',dick:'richard',rick:'richard',ted:'edward',eddie:'edward',harry:'henry',jack:'john',johnny:'john',ian:'iain',nobby:'nolberto',gabi:'gabriel'};
+function firstOk(a,b){if(a===b||typoOk(a,b)||(NICK[a]||a)===(NICK[b]||b))return true;var n=Math.min(3,a.length,b.length);return n>=2&&a.slice(0,n)===b.slice(0,n);}
 function matchScore(guess,alts,shared){
   var g=normAns(guess);if(g.length<2)return 0;var best=0;
   alts.forEach(function(a){
@@ -440,7 +451,7 @@ function matchScore(guess,alts,shared){
     var w=t.split(' ');if(w.length<2)return;var last=w[w.length-1];if(GENERIC[last]||shared[last]||last.length<3)return;
     var gw=g.split(' '),gl=gw[gw.length-1];
     // "Shearer" counts, "Andy Cole" counts for "Andrew Cole"; "Atletico Madrid" does not count for "Real Madrid"
-    if(g===last||typoOk(g,last)||(gw.length>1&&(gl===last||typoOk(gl,last))&&gw[0][0]===w[0][0]))best=Math.max(best,1);
+    if(g===last||typoOk(g,last)||(gw.length>1&&(gl===last||typoOk(gl,last))&&firstOk(gw[0],w[0])))best=Math.max(best,1);
   });
   return best;
 }
@@ -486,63 +497,63 @@ function heroArt(q){
   if(t==='worldies')return '<svg class="svg-art" viewBox="0 0 980 420" role="img" aria-label="A ball curling into the top corner from long range">'+
     '<path class="ln" d="M150 420 L370 70 L610 70 L830 420"/><path class="ln" d="M300 180 L330 120 L650 120 L680 180 Z"/><path class="ln" d="M395 100 L405 85 L575 85 L585 100"/><path class="ln" d="M420 70 L420 40 L560 40 L560 70"/>'+
     '<text class="yds" x="760" y="390" font-size="20">50 yds</text><path id="curl" class="trail" d="M600 400 C 760 300, 700 120, 545 50" pathLength="100" style="stroke-dashoffset:100;animation:draw 6s ease-out infinite"/>'+
-    '<circle r="9" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.15;0.5;1" calcMode="linear"><mpath href="#curl"/></animateMotion></circle></svg>'+
-    '<div class="callout" aria-hidden="true">Goal!<small>WORLDIE · +50 YDS</small></div>';
+    '<circle r="9" style="fill:var(--white)"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.15;0.5;1" calcMode="linear"><mpath href="#curl"/></animateMotion></circle></svg>'+
+    '<div class="callout" aria-hidden="true">Goal!<small>Worldie, 50 yards</small></div>';
   if(t==='tenable')return '<div class="art-slots" aria-hidden="true">'+[1,2,3,4,5,6].map(function(n){return '<div'+(n===1||n===2||n===4?' class="on"':'')+'><b>'+n+'</b><span>'+(n===1||n===2||n===4?'● ● ● ● ●':'')+'</span></div>';}).join('')+'</div>';
   if(t==='picture')return '<div class="art-focus" aria-hidden="true"></div><span class="art-chip" aria-hidden="true">5 pts</span>';
   if(t==='career')return '<div class="art-path" aria-hidden="true"><div><em>Club 1</em><span></span><i></i></div><div><em>Club 2</em><span></span><i></i></div><div><em>Club 3</em><span></span><i style="opacity:.5"></i></div><div class="art-q">?</div></div>';
-  if(t==='whoami')return '<div class="art-clues" aria-hidden="true"><div><small>CLUE 1 · 5 PTS</small>The first clue appears here.</div><div class="off"><small>CLUE 2 · 4 PTS</small>Locked</div><div class="off"><small>CLUE 3 · 3 PTS</small>Locked</div></div>';
+  if(t==='whoami')return '<div class="art-clues" aria-hidden="true"><div><small>Clue 1, 5 points</small>The first clue appears here.</div><div class="off"><small>Clue 2, 4 points</small>Locked</div><div class="off"><small>Clue 3, 3 points</small>Locked</div></div>';
   if(t==='hol')return '<div class="art-hol" aria-hidden="true"><div><b>260</b><small>This one</small></div><div class="q"><b>?</b><small>Higher or lower</small></div></div>';
   return '<div class="art-dots" aria-hidden="true">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<span'+(n<4?' class="on"':'')+'>'+n+'</span>';}).join('')+'</div>';
 }
 function heroTile(q){
   var t=typeOf(q),f=FORMATS[t],c=q.cover||{};
   return '<section class="tile dark hero" aria-labelledby="hero-h"><div class="copy">'+
-    '<p class="eyebrow">This week'+(q.title?' · '+esc(q.title):'')+'</p>'+
+    '<p class="eyebrow">'+esc(q.title||'This week')+'</p>'+
     '<h1 class="h-hero" id="hero-h">'+esc(f.name)+(f.name.slice(-1)==='?'?'':'.')+'</h1>'+
     '<p class="sub-hero">'+esc(t==='tenable'&&q.prompt?q.prompt:t==='hol'&&q.prompt?'Who has more '+q.prompt+'?':f.tag)+'</p>'+
-    '<div class="ctas"><a class="pill" href="#/play">Play now</a><a class="pill ghost" href="#/how">How it works</a></div></div>'+
+    '<div class="ctas"><a class="pill" href="#/play">Play now</a><a class="pill ghost" href="#/how">See how it works</a></div></div>'+
     '<div class="art">'+heroArt(q)+'</div>'+(c.credit?'<p class="credit">'+esc(c.credit)+'</p>':'')+'</section>';
 }
 async function renderHome(){
   fromPast=null;
   var q=cachedQuiz();
-  view('<div class="stack"><div id="hero">'+(q&&quizSize(q)?heroTile(q):'<section class="tile dark hero"><div class="copy"><p class="eyebrow">This week</p><h1 class="h-hero">Papa New Quizzes.</h1><p class="sub-hero">Loading this week’s game…</p></div></section>')+'</div>'+
-    '<section class="tile light" id="lg-tile" style="min-height:560px" aria-labelledby="lg-h"><div class="copy"><p class="eyebrow">Season standings</p><h2 class="h-hero" id="lg-h">The league.</h2><p class="sub-hero muted">Loading the table…</p></div></section>'+
+  view('<div class="stack"><div id="hero">'+(q&&quizSize(q)?heroTile(q):'<section class="tile dark hero"><div class="copy"><h1 class="h-hero">Papa New Quizzes.</h1><p class="sub-hero">Loading this week’s game…</p></div></section>')+'</div>'+
+    '<section class="tile light" id="lg-tile" style="min-height:560px" aria-labelledby="lg-h"><div class="copy"><h2 class="h-hero" id="lg-h">The league.</h2><p class="sub-hero muted">Loading the table…</p></div></section>'+
     '<div class="grid"><section class="tile dark" id="past-tile" aria-labelledby="pt-h"><div class="copy"><h2 class="h-tile" id="pt-h">Missed a week?</h2><p class="sub-tile">Every past game still counts.</p><div class="ctas"><a class="pill" href="#/past">Browse past games</a></div></div><div class="art" id="past-art"></div></section>'+
-    '<section class="tile light" id="last-tile" aria-labelledby="lw-h"><div class="copy"><p class="eyebrow">Last week</p><h2 class="h-tile" id="lw-h">Top of the class.</h2><p class="sub-tile muted">Loading…</p></div></section></div></div>');
+    '<section class="tile light" id="last-tile" aria-labelledby="lw-h"><div class="copy"><h2 class="h-tile" id="lw-h">Last week.</h2><p class="sub-tile muted">Loading…</p></div></section></div></div>');
   getWeekQuiz().then(function(nq){
     if(!$('hero'))return;
     if(nq){currentQuiz=nq;if(!q||JSON.stringify(q)!==JSON.stringify(nq))$('hero').innerHTML=heroTile(nq);}
-    else $('hero').innerHTML='<section class="tile dark hero"><div class="copy"><p class="eyebrow">This week</p><h1 class="h-hero">Next round soon.</h1><p class="sub-hero">The gaffer hasn’t set this week’s game yet.</p><div class="ctas"><a class="pill" href="#/past">Play a past game</a></div></div></section>';
+    else $('hero').innerHTML='<section class="tile dark hero"><div class="copy"><h1 class="h-hero">Next round soon.</h1><p class="sub-hero">The gaffer hasn’t set this week’s game yet.</p><div class="ctas"><a class="pill" href="#/past">Play a past game</a></div></div></section>';
   }).catch(function(){if($('hero')&&!q)$('hero').innerHTML='<section class="tile dark hero"><div class="copy"><h1 class="h-hero">Couldn’t load.</h1><p class="sub-hero">Usually a short blip.</p><div class="ctas"><button class="pill" onclick="route()">Try again</button></div></div></section>';});
   api('getLeague').then(function(d){fillLeagueTiles(d);}).catch(function(){});
   api('getArchive',{player:savedName()}).then(function(d){fillPastTile(d.quizzes||[]);}).catch(function(){});
 }
 function fillLeagueTiles(d){
   var L=(d&&d.league)||[],weeks=(d&&d.weeks)||[],t=$('lg-tile');if(!t)return;
-  if(!L.length){t.innerHTML='<div class="copy"><p class="eyebrow">Season standings</p><h2 class="h-hero">The league.</h2><p class="sub-hero">No points yet. First to play goes top.</p><div class="ctas"><a class="pill" href="#/play">Play now</a></div></div>';}
+  if(!L.length){t.innerHTML='<div class="copy"><h2 class="h-hero">The league.</h2><p class="sub-hero">No points yet. First to play goes top.</p><div class="ctas"><a class="pill" href="#/play">Play now</a></div></div>';}
   else{
     var a=L[0],b=L[1],gap=b?a.total-b.total:0;
     var head=gap>0?esc(a.name)+' leads.':b?'Level at the top.':esc(a.name)+' leads.';
     var sub=!b?'Only one name on the board so far.':gap>0?(gap+' point'+(gap>1?'s':'')+' clear of '+esc(b.name)+'.'):esc(a.name)+' and '+esc(b.name)+' on '+a.total+' each.';
     var pod=function(p,cls){return p?'<div class="pod '+cls+'"><div class="who">'+esc(p.name)+'</div><div class="ppts num">'+p.total+' pt'+(p.total===1?'':'s')+'</div><div class="bar">'+p.position+'</div></div>':'';};
-    t.innerHTML='<div class="copy"><p class="eyebrow">Season standings</p><h2 class="h-hero" id="lg-h">'+head+'</h2><p class="sub-hero">'+sub+'</p><div class="ctas"><a class="pill" href="#/league">See the table</a><a class="pill ghost" href="#/past">Catch up</a></div></div>'+
+    t.innerHTML='<div class="copy"><h2 class="h-hero" id="lg-h">'+head+'</h2><p class="sub-hero">'+sub+'</p><div class="ctas"><a class="pill" href="#/league">See the table</a><a class="pill ghost" href="#/past">Play past games</a></div></div>'+
       '<div class="art"><div class="podium" aria-label="Top three">'+pod(L[1],'p2')+pod(L[0],'p1')+pod(L[2],'p3')+'</div></div>';
   }
   var lt=$('last-tile');if(!lt)return;
   var cur=(cachedQuiz()||{}).title, idx=weeks.length-1;
   if(idx>=0&&weeks[idx]===cur)idx--;
-  if(idx<0){lt.innerHTML='<div class="copy"><p class="eyebrow">Last week</p><h2 class="h-tile">Week one.</h2><p class="sub-tile muted">Last week’s winner shows here from next week.</p></div><div class="big-stat" aria-hidden="true">1</div>';return;}
+  if(idx<0){lt.innerHTML='<div class="copy"><h2 class="h-tile">Last week.</h2><p class="sub-tile muted">Last week’s top scorer shows here from next week.</p></div>';return;}
   var best=null;L.forEach(function(p){var s=p.weekScores[idx];if(s!==null&&(!best||s>best.s))best={n:p.name,s:s};});
-  lt.innerHTML='<div class="copy"><p class="eyebrow">Last week · '+esc(weeks[idx])+'</p><h2 class="h-tile">'+(best?esc(best.n)+' topped it.':'Nobody played.')+'</h2><p class="sub-tile muted">'+(best?'The best score of the week.':'')+'</p><div class="ctas"><a class="pill ghost" href="#/league">Full table</a></div></div>'+(best?'<div class="big-stat num">'+best.s+'<span style="font-size:28px;font-weight:600;color:var(--grey)"> pts</span></div>':'');
+  lt.innerHTML='<div class="copy"><h2 class="h-tile">'+(best?esc(best.n)+' topped last week.':'Nobody played last week.')+'</h2><p class="sub-tile muted">'+(best?esc(best.s)+' points in '+esc(weeks[idx])+', the best score that week.':'')+'</p><div class="ctas"><a class="pill ghost" href="#/league">See the table</a></div></div>';
 }
 function fillPastTile(list){
   var a=$('past-art');if(!a)return;
   var items=list.filter(function(q){return!q.isCurrent;}).slice(0,4);
   if(!items.length){a.innerHTML='<p class="muted" style="padding-bottom:48px">Past games appear here once next week’s goes live.</p>';return;}
   a.innerHTML='<div class="tile-list">'+items.map(function(q){var f=FORMATS[q.type]||FORMATS.standard;
-    return '<a href="#/play/'+encodeURIComponent(q.id)+'">'+esc(q.title||'Untitled')+(q.played?'<b>✓ '+q.score+' pts</b>':'<span>'+esc(f.name)+' · Play ›</span>')+'</a>';}).join('')+'</div>';
+    return '<a href="#/play/'+encodeURIComponent(q.id)+'">'+esc(q.title||'Untitled')+(q.played?'<b>Played, '+q.score+' pts</b>':'<span>'+esc(f.name)+'</span>')+'</a>';}).join('')+'</div>';
 }
 
 // ═══ HOW IT WORKS (this week's format only) ═══════════════════
@@ -552,9 +563,9 @@ async function renderHow(){
   if(!q){go('');return;}
   var t=typeOf(q),f=FORMATS[t];
   view(subnav(f.name,'<a class="pill small" href="#/play">Play</a>')+
-    '<section class="page-hero"><p class="eyebrow">This week’s format</p><h1 class="h-hero">'+esc(f.name)+'</h1><p class="sub-hero">'+esc(f.tag)+'</p></section>'+
+    '<section class="page-hero"><h1 class="h-hero">'+esc(f.name)+'</h1><p class="sub-hero">'+esc(f.tag)+'</p></section>'+
     '<section class="tile dark" style="margin:0 12px;border-radius:28px;min-height:360px" aria-hidden="true"><div class="art" style="margin-top:40px">'+heroArt({type:t})+'</div></section>'+
-    '<section class="how" aria-label="How it scores">'+f.how.map(function(h){return '<div><div class="big num">'+esc(h[0])+'</div><h3>'+esc(h[1])+'</h3><p>'+esc(h[2])+'</p></div>';}).join('')+'</section>'+
+    '<section class="steps" aria-labelledby="steps-h"><h2 class="h-tile" id="steps-h">How a round works</h2><ol>'+f.how.map(function(h){return '<li><h3>'+esc(h[1])+'</h3><p>'+esc(h[2])+'</p></li>';}).join('')+'</ol></section>'+
     '<section class="band dark"><h2 class="h-tile">Ready for '+esc(q.title||'this week')+'?</h2><div class="ctas"><a class="pill" href="#/play">Play now</a><a class="pill ghost" href="#/">Back home</a></div></section>');
 }
 
@@ -570,12 +581,12 @@ async function renderStart(pastId){
   currentQuiz=q;var t=typeOf(q),f=FORMATS[t],n=quizSize(q);
   var count=t==='tenable'?'Top 10':t==='hol'?n+' players':n+(t==='picture'?' photos':t==='worldies'?' shots':' questions');
   view(subnav(f.name,esc(q.title||''))+
-    '<section class="page-hero"><p class="eyebrow">'+(pastId?'Past game':'This week')+' · '+esc(count)+'</p><h1 class="h-page">'+esc(q.title||f.name)+'</h1><p class="sub-tile muted">'+esc(t==='tenable'&&q.prompt?q.prompt:t==='hol'&&q.prompt?'Who has more '+q.prompt+'?':f.tag)+'</p></section>'+
+    '<section class="page-hero"><h1 class="h-page">'+esc(q.title||f.name)+'</h1><p class="sub-tile muted">'+esc(t==='tenable'&&q.prompt?q.prompt:t==='hol'&&q.prompt?'Who has more '+q.prompt+'?':f.tag)+' '+esc(count)+(pastId?', from a past week.':'.')+'</p></section>'+
     '<div class="wrap"><div class="card pad start">'+
       '<label class="sr" for="name">Your name</label><input class="field" id="name" placeholder="Your name" maxlength="20" autocomplete="nickname" autocapitalize="words" value="'+esc(savedName())+'">'+
       '<button class="pill wide" id="go">'+esc(f.start)+'</button>'+
       '<p class="note">Use the same name every week so your points add up.</p>'+
-      '<p style="margin-top:8px"><a class="link" style="font-size:15px" href="#/how" '+(pastId?'hidden':'')+'>How '+esc(f.name)+' works ›</a></p>'+
+      '<p style="margin-top:8px"><a class="link" style="font-size:15px" href="#/how" '+(pastId?'hidden':'')+'>See how '+esc(f.name)+' works</a></p>'+
     '</div></div>');
   var ni=$('name');ni.addEventListener('keydown',function(e){if(e.key==='Enter')begin();});$('go').onclick=begin;
   if(!ni.value)ni.focus();
@@ -583,7 +594,7 @@ async function renderStart(pastId){
 async function begin(){
   var ni=$('name'),v=ni.value.trim();if(!v){ni.classList.add('error');ni.focus();return;}
   playerName=niceName(v);saveName(playerName);
-  var q=currentQuiz,b=$('go');b.disabled=true;b.innerHTML='<span class="spin" aria-hidden="true" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>Checking';
+  var q=currentQuiz,b=$('go');b.disabled=true;b.innerHTML='<span class="spin" aria-hidden="true" style="border-color:rgba(255,255,255,.3);border-top-color:var(--white)"></span>Checking';
   var d=null;try{d=await api('checkPlayed',{player:playerName,week:q.title||'Unknown Week'});}catch(e){}
   if(d&&d.played){
     view(subnav(FORMATS[typeOf(q)].name,esc(q.title||''))+'<section class="page-hero"><h1 class="h-page">You’ve played this one.</h1><p class="sub-tile muted">'+esc(playerName)+', your '+d.score+' pts'+(d.timeSeconds!==null&&d.timeSeconds!==undefined?' in '+fmtTime(d.timeSeconds):'')+' are already in the league.</p><div class="ctas"><a class="pill" href="#/league">See the league</a><a class="pill ghost" href="#/past">Past games</a></div></section>');
@@ -607,16 +618,15 @@ async function submit(score,extra){
 function showResult(o){
   var q=currentQuiz,f=FORMATS[typeOf(q)];
   $('result').innerHTML='<div class="card" id="rc" style="margin-top:14px">'+
-    '<div class="result-top"><p class="eyebrow">'+esc(playerName)+'</p><div class="result-big num">'+esc(o.big)+'</div><p class="muted">'+esc(o.sub)+'</p><p class="verdict">'+esc(o.verdict)+'</p><p style="margin-top:12px"><span class="badge good">Saved to the league</span></p></div>'+
+    '<div class="result-top"><div class="result-big num">'+esc(o.big)+'</div><p class="muted">'+esc(o.sub)+'</p><p class="verdict">'+esc(o.verdict)+'</p><p style="margin-top:12px"><span class="badge good">Saved to the league</span></p></div>'+
     (o.extra||'')+
-    '<div class="actions"><button class="pill" id="sh" aria-expanded="false" onclick="toggleShare()">Results card</button><a class="pill ghost" href="#/league">League</a></div>'+
-    '<div class="share" id="share" hidden><div class="stripe" aria-hidden="true"><i style="background:#F5F5F7"></i><i style="background:#DA291C"></i><i style="background:#2B6CC4"></i></div>'+
-      '<div class="t">Papa New Quizzes · '+esc(f.name)+'</div><div class="w">'+esc(q.title||'')+'</div><div class="n">'+esc(playerName)+'</div><div class="s num">'+esc(o.shareBig)+'</div><div class="w">'+esc(o.shareSub)+'</div><div class="d">'+(o.dots||'')+'</div><div class="f">Screenshot and share · papanewquizzes.com</div></div>'+
-    '<p style="text-align:center;padding:0 24px 20px"><a class="link" href="#/past">Play a past game ›</a></p></div>'+(o.review||'');
+    '<div class="actions"><button class="pill" id="sh" aria-expanded="false" aria-controls="share" onclick="toggleShare()">Show results card</button><a class="pill ghost" href="#/league">See the league</a></div>'+
+    '<p style="text-align:center;padding:0 24px 20px"><a class="link" href="#/past">Play a past game</a></p></div>'+
+    '<div class="share" id="share" hidden><div class="stripe" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>'+
+      '<div class="t">Papa New Quizzes</div><div class="w">'+esc(f.name)+'</div><div class="w">'+esc(q.title||'')+'</div><div class="n">'+esc(playerName)+'</div><div class="s num">'+esc(o.shareBig)+'</div><div class="w">'+esc(o.shareSub)+'</div><div class="d">'+(o.dots||'')+'</div><div class="f">Screenshot and share. papanewquizzes.com</div></div>'+(o.review||'');
   setTimeout(function(){var r=$('rc');if(r)r.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});},60);
-  if(o.celebrate)confetti();
 }
-function toggleShare(){var s=$('share'),b=$('sh');s.hidden=!s.hidden;b.textContent=s.hidden?'Results card':'Hide card';b.setAttribute('aria-expanded',String(!s.hidden));}
+function toggleShare(){var s=$('share'),b=$('sh');s.hidden=!s.hidden;b.textContent=s.hidden?'Show results card':'Hide results card';b.setAttribute('aria-expanded',String(!s.hidden));}
 function reviewList(rows){return '<div class="card review" style="margin-top:14px"><div class="pad" style="padding-bottom:4px"><h2 class="h-tile" style="font-size:24px">Answers</h2></div>'+rows.join('')+'</div>';}
 function reviewRow(i,title,ans,ok,ptsTxt,extra){return '<div class="q'+(ok?' ok':'')+'"><span class="q-n">'+(i+1)+'</span><div style="flex:1"><div>'+esc(title)+'</div><div class="ra">'+esc(ans)+'</div>'+(extra||'')+'</div><span class="pts'+(ok?'':' low')+'">'+esc(ptsTxt)+'</span></div>';}
 
@@ -661,7 +671,7 @@ function playTenable(q){
   gameShell('<div class="card"><div class="status"><div><div class="k">Found</div><div class="v num" id="tc">0<span>/'+it.length+'</span></div></div><div style="text-align:right"><div class="k">Time</div><div class="v num" id="tt">0:00</div></div></div>'+
     '<h2 class="q-title" style="text-align:center">'+esc(q.prompt||q.title)+'</h2><p class="feedback" style="text-align:center;padding-top:0">Type an answer and press Return. Surnames are fine.</p>'+
     '<div class="slots" aria-live="polite">'+it.map(function(x,i){return '<div class="slot" id="s'+i+'"><span class="n">'+(i+1)+'</span><span class="nm" id="sn'+i+'"></span><span class="st" id="ss'+i+'"></span></div>';}).join('')+'</div>'+
-    '<div class="answer" id="tbar"><div class="row-input"><label class="sr" for="ti">Your answer</label><input class="field" id="ti" placeholder="Your answer" autocomplete="off" spellcheck="false"><button class="pill" onclick="tGuess()">Go</button></div></div>'+
+    '<div class="answer" id="tbar"><div class="row-input"><label class="sr" for="ti">Your answer</label><input class="field" id="ti" placeholder="Your answer" autocomplete="off" spellcheck="false"><button class="pill" onclick="tGuess()">Check</button></div></div>'+
     '<p class="feedback" id="tf" role="status"></p><div class="actions" id="tdone"><button class="pill quiet" onclick="tGiveUp()">I’m done</button></div></div>');
   var ti=$('ti');ti.addEventListener('keydown',function(e){if(e.key==='Enter')tGuess();});ti.focus();
   var iv=setInterval(function(){var t=$('tt');if(!t||TN.done){clearInterval(iv);return;}t.textContent=fmtTime((Date.now()-TN.start)/1000);},250);cleanup=function(){clearInterval(iv);};
@@ -683,7 +693,7 @@ async function tFinish(){
   it.forEach(function(x,i){if(!TN.found[i]){$('s'+i).classList.add('missed');$('sn'+i).textContent=titleCase(splitAlts(x.answers)[0]);$('ss'+i).textContent=x.stat||'';}});
   $('tbar').remove();$('tdone').remove();$('tf').textContent='';$('tt').textContent=fmtTime(secs);
   await submit(t,{timeSeconds:secs});
-  showResult({big:t,sub:c+'/'+it.length+' found in '+fmtTime(secs)+(bonus?' · +'+bonus+' bonus':''),verdict:c===it.length?'Tenable!':verdictFor(c/it.length),shareBig:c+'/'+it.length,shareSub:t+' pts · '+fmtTime(secs),
+  showResult({big:t,sub:c+'/'+it.length+' found in '+fmtTime(secs)+(bonus?', plus '+bonus+' bonus':''),verdict:c===it.length?'Tenable!':verdictFor(c/it.length),shareBig:c+'/'+it.length,shareSub:t+' pts in '+fmtTime(secs),
     dots:it.map(function(x,i){return '<i class="'+(TN.found[i]?'on':'')+'">'+(i+1)+'</i>';}).join(''),celebrate:c>=Math.ceil(it.length*0.6)});
 }
 
@@ -708,7 +718,7 @@ function wShot(){
     (q.timer?'<div class="timebar" id="wt"><i id="wtf" style="width:100%"></i></div>':'')+
     '<h2 class="q-title">'+esc(x.question)+'</h2><div class="turf" id="wp" style="margin-top:14px">'+pitch([{ball:true,yds:52,x:PW/2}])+'<div class="call-wrap" id="wc" aria-live="assertive"></div></div>'+
     '<div id="wf"><div class="answer"><div class="row-input"><label class="sr" for="wi">Your answer</label><input class="field" id="wi" placeholder="Your answer" autocomplete="off" spellcheck="false"><button class="pill" onclick="wGuess()">Shoot</button></div></div><p class="feedback" id="wfb" role="status"></p><div style="height:20px"></div></div></div>'+
-    '<div class="tiers" aria-label="Distance scale">'+TIERS.map(function(t){return '<span class="badge">'+esc(t.name)+' · '+t.yds+'</span>';}).join('')+'</div>';
+    '<div class="tiers" aria-label="Distance scale">'+TIERS.map(function(t){return '<span class="badge">'+esc(t.name)+' '+t.yds+' yds</span>';}).join('')+'</div>';
   var wi=$('wi');wi.addEventListener('keydown',function(e){if(e.key==='Enter')wGuess();});wi.focus();
   clearInterval(WD.t);
   if(q.timer){WD.end=Date.now()+q.timer*1000;WD.t=setInterval(function(){var l=WD.end-Date.now(),f=$('wtf');if(!f){clearInterval(WD.t);return;}f.style.width=Math.max(0,l/(q.timer*1000))*100+'%';$('wt').classList.toggle('low',l<5000);if(l<=0){clearInterval(WD.t);wResolve(null);}},100);}
@@ -723,9 +733,9 @@ function wResolve(hit){
   WD.state='done';var q=currentQuiz,last=WD.i===q.questions.length-1;
   var r=hit?{answer:hit.alts[0],tier:hit.tier,yds:TIERS[hit.tier].yds,pts:TIERS[hit.tier].pts}:{answer:null,tier:-1,yds:0,pts:0};
   WD.res.push(r);WD.yds+=r.yds;$('wy').textContent=WD.yds;
-  if(hit)$('wp').innerHTML=pitch([{ball:true,yds:0.5,x:PW/2+1.5},{yds:r.yds,x:PW/2}],{label:'Goal from '+r.yds+' yards'})+'<div class="call-wrap"><span class="call good pop">Goal!<small>'+esc(TIERS[r.tier].name)+' · +'+r.yds+' yds</small></span></div>';
+  if(hit)$('wp').innerHTML=pitch([{ball:true,yds:0.5,x:PW/2+1.5},{yds:r.yds,x:PW/2}],{label:'Goal from '+r.yds+' yards'})+'<div class="call-wrap"><span class="call good pop">Goal!<small>'+esc(TIERS[r.tier].name)+', '+r.yds+' yards</small></span></div>';
   else $('wc').innerHTML='<span class="call bad pop">Tackled<small>No goal this time</small></span>';
-  $('wf').innerHTML='<p class="feedback" style="color:var(--ink);font-size:17px">'+(hit?'You said <b>'+esc(titleCase(r.answer))+'</b> · '+r.pts+' pt'+(r.pts>1?'s':''):'Out of time. Every answer is on the team sheet at full time.')+'</p><div class="actions"><button class="pill" id="wn">'+(last?'Full time':'Next shot')+'</button></div>';
+  $('wf').innerHTML='<p class="feedback" style="color:var(--ink);font-size:17px">'+(hit?'You said <b>'+esc(titleCase(r.answer))+'</b>, worth '+r.pts+' point'+(r.pts>1?'s':''):'Out of time. Every answer is on the team sheet at full time.')+'</p><div class="actions"><button class="pill" id="wn">'+(last?'Full time':'Next shot')+'</button></div>';
   WD.at=Date.now();$('wn').onclick=function(){if(Date.now()-WD.at<400)return;if(last)wFinish();else{WD.i++;wShot();toTop();}};
   setTimeout(function(){var b=$('wn');if(b)b.focus();},400);
 }
@@ -736,9 +746,9 @@ async function wFinish(){
   var marks=[],by={};WD.res.forEach(function(r,i){if(r.yds){by[r.yds]=(by[r.yds]||0)+1;marks.push({label:String(i+1),yds:r.yds,k:by[r.yds]-1});}});
   marks.forEach(function(m){m.x=PW/2+(m.k-(by[m.yds]-1)/2)*6;});
   var rows=q.questions.map(function(x,i){var r=WD.res[i];
-    var sheet=TIERS.map(function(t,ti){var l=(x.tiers[ti]||[]).map(function(a){return titleCase(splitAlts(a)[0]);});return l.length?'<div class="sheet-tier">'+esc(t.name)+' · '+t.yds+' yds</div><div style="font-size:15px">'+esc(l.join(', '))+'</div>':'';}).join('');
-    return reviewRow(i,x.question,r.answer?titleCase(r.answer)+' · '+TIERS[r.tier].name:'No goal',!!r.answer,r.yds+' yds','<div class="ra" id="said'+i+'"></div><details class="sheet"><summary>Team sheet</summary>'+sheet+'</details>');});
-  showResult({big:WD.yds,sub:'yards · '+pts+' of '+max+' league points',verdict:pts>=max*.75?'Worldie merchant':pts>=max*.55?'Top bins':pts>=max*.35?'Decent first touch':'Tap-in specialist',shareBig:WD.yds+' yds',shareSub:pts+' pts',
+    var sheet=TIERS.map(function(t,ti){var l=(x.tiers[ti]||[]).map(function(a){return titleCase(splitAlts(a)[0]);});return l.length?'<div class="sheet-tier">'+esc(t.name)+', '+t.yds+' yards</div><div style="font-size:15px">'+esc(l.join(', '))+'</div>':'';}).join('');
+    return reviewRow(i,x.question,r.answer?titleCase(r.answer)+', '+TIERS[r.tier].name:'No goal',!!r.answer,r.yds+' yds','<div class="ra" id="said'+i+'"></div><details class="sheet"><summary>Team sheet</summary>'+sheet+'</details>');});
+  showResult({big:WD.yds,sub:'yards, worth '+pts+' of '+max+' league points',verdict:pts>=max*.75?'Worldie merchant':pts>=max*.55?'Top bins':pts>=max*.35?'Decent first touch':'Tap-in specialist',shareBig:WD.yds+' yds',shareSub:pts+' pts',
     dots:WD.res.map(function(r,i){return '<i class="'+(r.tier>=3?'on':r.tier>=0?'half':'')+'">'+(i+1)+'</i>';}).join(''),
     extra:'<div class="turf" style="margin:0 24px 8px;border-radius:16px;overflow:hidden">'+pitch(marks,{label:'Shot map'})+'</div>',review:reviewList(rows),celebrate:pts>=max*.5});
   try{var st=await api('getAnswerStats',{week:q.title||'Unknown Week'});WD.res.forEach(function(r,i){var el=$('said'+i);if(!el||!r.answer||!st.counts)return;var o=((st.counts[i]||{})[r.answer]||1)-1;el.textContent=o===0?'Nobody else has said that yet':o===1?'1 other player said that':o+' other players said that';});}catch(e){}
@@ -851,7 +861,7 @@ function hlShow(){
     '<h2 class="q-title" style="text-align:center">'+esc(b.name)+': more or fewer '+esc(q.prompt||'')+'?</h2>'+
     '<div class="hol" id="hc">'+hlCard(a)+'<span class="vs" aria-hidden="true">vs</span>'+hlCard(b,true)+'</div>'+
     '<p class="feedback" id="hf" role="status" style="text-align:center">Level counts as right.</p>'+
-    '<div class="actions" id="ha"><button class="pill" onclick="hlCall(1)">Higher ↑</button><button class="pill" onclick="hlCall(-1)">Lower ↓</button></div></div>';
+    '<div class="actions" id="ha"><button class="pill" onclick="hlCall(1)">Higher</button><button class="pill" onclick="hlCall(-1)">Lower</button></div></div>';
 }
 function hlCall(dir){
   if(HL.busy)return;HL.busy=true;var q=currentQuiz,it=q.items,a=it[HL.i],b=it[HL.i+1];
@@ -869,7 +879,7 @@ async function hlFinish(perfect){
   if(HL.fin)return;HL.fin=true;var q=currentQuiz,max=q.items.length-1;await submit(HL.streak);$('hg').innerHTML='';
   showResult({big:HL.streak,sub:'in a row, out of '+max,verdict:perfect?'Perfect run':verdictFor(HL.streak/max),shareBig:HL.streak+' in a row',shareSub:q.prompt||'',
     dots:q.items.slice(1).map(function(x,i){return '<i class="'+(i<HL.streak?'on':'')+'">'+(i+1)+'</i>';}).join(''),
-    review:reviewList(q.items.map(function(x,i){return reviewRow(i,x.name,String(x.value)+(x.note?' · '+x.note:''),i<=HL.streak,i===0?'Start':(i<=HL.streak?'✓':'–'));})),celebrate:HL.streak>=max*.6});
+    review:reviewList(q.items.map(function(x,i){return reviewRow(i,x.name,String(x.value)+(x.note?', '+x.note:''),i<=HL.streak,i===0?'Start':(i<=HL.streak?'Right':'–'));})),celebrate:HL.streak>=max*.6});
 }
 
 // ═══ PAST GAMES ═══════════════════════════════════════════════
@@ -882,8 +892,8 @@ async function loadPast(){
   var el=$('plist');if(!el)return;var n=niceName(($('pn')||{}).value||'');if(n.length>=2)saveName(n);
   try{var d=await api('getArchive',{player:n.length>=2?n:''}),L=d.quizzes||[];if(!$('plist'))return;
     if(!L.length){el.innerHTML='<div class="empty"><h2 class="h-tile" style="font-size:24px">Nothing here yet.</h2><p>Past games appear once next week’s goes live.</p></div>';return;}
-    el.innerHTML=L.map(function(q){var f=FORMATS[q.type]||FORMATS.standard,meta=f.name+(q.savedAt?' · '+fmtDate(q.savedAt):'');
-      var right=q.played?'<span class="badge good num">✓ '+q.score+' pts'+(q.timeSeconds!==null&&q.timeSeconds!==undefined?' · '+fmtTime(q.timeSeconds):'')+'</span>':q.isCurrent?'<span class="badge">This week</span>':'<span class="chev" aria-hidden="true">›</span>';
+    el.innerHTML=L.map(function(q){var f=FORMATS[q.type]||FORMATS.standard,meta=f.name+(q.savedAt?', '+fmtDate(q.savedAt):'');
+      var right=q.played?'<span class="badge good num">Played, '+q.score+' pts'+(q.timeSeconds!==null&&q.timeSeconds!==undefined?' in '+fmtTime(q.timeSeconds):'')+'</span>':q.isCurrent?'<span class="badge">This week</span>':'<svg class="chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       var inner='<div class="li-main"><div class="li-title">'+esc(q.title||'Untitled')+'</div><div class="li-meta">'+esc(meta)+'</div></div>'+right;
       return q.played?'<div class="li">'+inner+'</div>':'<a href="'+(q.isCurrent?'#/play':'#/play/'+encodeURIComponent(q.id))+'">'+inner+'</a>';}).join('');
   }catch(e){el.innerHTML='<div class="empty"><p>Couldn’t load. Try again in a moment.</p><div class="ctas"><button class="pill" onclick="loadPast()">Try Again</button></div></div>';}
@@ -900,17 +910,10 @@ async function renderLeague(){
     L.forEach(function(p){var isMe=me&&p.name.toLowerCase()===me;
       h+='<tr'+(isMe?' class="me"':'')+'><td class="pos num">'+p.position+'</td><td class="who">'+esc(p.name)+(isMe?'<span class="you">YOU</span>':'')+'<div class="li-meta">'+p.played+' played</div></td>';
       recent.forEach(function(w,k){var s=p.weekScores[off+k],tm=p.weekTimes?p.weekTimes[off+k]:null,best=s!==null&&L.every(function(o){var x=o.weekScores[off+k];return x===null||x<=s;});
-        h+='<td class="w'+(k<recent.length-3?' old':'')+'"><span class="wk num'+(s===null?' none':best?' top':'')+'" title="'+esc(w)+(tm!==null&&tm!==undefined?' · '+fmtTime(tm):'')+'">'+(s===null?'–':s)+'</span></td>';});
+        h+='<td class="w'+(k<recent.length-3?' old':'')+'"><span class="wk num'+(s===null?' none':best?' top':'')+'" title="'+esc(w)+(tm!==null&&tm!==undefined?', '+fmtTime(tm):'')+'">'+(s===null?'–':s)+'</span></td>';});
       h+='<td class="r tot num">'+p.total+'</td></tr>';});
     $('lg').innerHTML=h+'</tbody></table></div><p class="help" style="padding:12px 4px">W1, W2 and so on are the weeks in order. Green is the top score that week.</p>';
   }catch(e){$('lg').innerHTML='<div class="card empty"><p>Couldn’t load the league.</p><div class="ctas"><button class="pill" onclick="renderLeague()">Try Again</button></div></div>';}
-}
-
-// ═══ CONFETTI (skipped with Reduce Motion) ════════════════════
-function confetti(){
-  if(reduced())return;var c=$('confetti'),x=c.getContext('2d');c.style.display='block';c.width=innerWidth;c.height=innerHeight;
-  var cols=['#1D1D1F','#DA291C','#2B6CC4','#30D158','#FFFFFF'],P=[];for(var i=0;i<110;i++)P.push({x:Math.random()*c.width,y:-10-Math.random()*200,w:6+Math.random()*5,h:3+Math.random()*3,r:Math.random()*6,v:(Math.random()-.5)*.15,vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3,c:cols[i%5],a:1});
-  var f=0;(function d(){x.clearRect(0,0,c.width,c.height);var live=false;P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=p.v;if(f>80)p.a-=.012;if(p.a<=0)return;live=true;x.save();x.globalAlpha=p.a;x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});f++;if(live&&f<200)requestAnimationFrame(d);else c.style.display='none';})();
 }
 
 // ═══ ADMIN ════════════════════════════════════════════════════
@@ -939,7 +942,7 @@ function renderAdmin(){
   view(subnav('Admin','<button class="pill small quiet" onclick="adminOK=false;renderAdmin()">Lock</button>')+
     '<section class="page-hero" style="padding-bottom:20px"><h1 class="h-page">This week’s game.</h1><p class="sub-tile muted">Players only ever see the game you set live here.</p></section><div class="wrap">'+
     '<div class="card pad"><span class="label" style="margin-top:0" id="fl">Format</span><div class="fmt-grid" role="group" aria-labelledby="fl">'+Object.keys(FORMATS).map(function(k){return '<button aria-pressed="'+(draft.format===k)+'" onclick="draft.format=\''+k+'\';saveDraft();renderAdmin()"><b>'+esc(FORMATS[k].name)+'</b><span>'+esc(FORMATS[k].admin)+'</span></button>';}).join('')+'</div>'+
-      '<label class="label" for="at">Week / title</label><input class="field" id="at" placeholder="e.g. Week 6 · Picture Round" value="'+esc(draft.title)+'" '+bind('title')+'>'+
+      '<label class="label" for="at">Week / title</label><input class="field" id="at" placeholder="e.g. Papa New Quizzes 13" value="'+esc(draft.title)+'" '+bind('title')+'>'+
       '<p class="help">Past games and the league use the title to tell weeks apart. Re-saving the same title corrects that week.</p></div>'+
     '<div id="builder"></div>'+
     '<div class="card pad"><h2 class="h-tile" style="font-size:24px">Homepage cover</h2><p class="help">Optional. Without one, the homepage shows artwork for the format. Only use photos or video you have the right to use, and add the credit.</p>'+
@@ -967,14 +970,14 @@ function renderBuilder(){
         '<input class="field" aria-label="Image link" placeholder="Image link (optional)" value="'+esc(r.imageUrl)+'" '+bind('std.'+i+'.imageUrl')+'></div>';}).join('')+addBtn('Add question','draft.std.push({question:\'\',answers:\'\',hint:\'\',imageUrl:\'\'})')+'</div>';
   }else if(f==='tenable'){
     h='<div class="card pad"><h2 class="h-tile" style="font-size:24px">The list</h2><p class="help">1 pt each, +'+TEN_BONUS+' for all 10. Other spellings after a comma. The number shows once found.</p>'+
-      '<label class="label" for="tp">List question</label><input class="field" id="tp" placeholder="e.g. England’s all-time top 10 scorers" value="'+esc(draft.ten.prompt)+'" '+bind('ten.prompt')+'><span class="label">Answers, 1 = top · number (optional)</span>'+
+      '<label class="label" for="tp">List question</label><input class="field" id="tp" placeholder="e.g. England’s all-time top 10 scorers" value="'+esc(draft.ten.prompt)+'" '+bind('ten.prompt')+'><span class="label">Answers, 1 = top, with an optional number</span>'+
       draft.ten.items.map(function(v,i){return '<div class="ten-row"><span class="n">'+(i+1)+'</span><input class="field" aria-label="Answer '+(i+1)+'" value="'+esc(v)+'" '+bind('ten.items.'+i)+'><input class="field stat" aria-label="Number '+(i+1)+'" placeholder="Number" value="'+esc(draft.ten.stats[i])+'" '+bind('ten.stats.'+i)+'></div>';}).join('')+'</div>';
   }else if(f==='worldies'){
     h='<div class="card"><div class="pad"><h2 class="h-tile" style="font-size:24px">Shots</h2><p class="help">List every answer you’ll accept, by how obvious it is. One per line, other spellings after a comma. Anything not listed is wide.</p>'+
       '<label class="label" for="wt">Seconds per question (0 for none)</label><input class="field" id="wt" type="number" min="0" inputmode="numeric" style="max-width:140px" value="'+esc(draft.w.timer)+'" '+bind('w.timer')+'></div>'+
-      draft.w.qs.map(function(q,i){return '<details class="adq"'+(i===0?' open':'')+'><summary><span class="q-n">'+(i+1)+'</span><span class="li-main"><span class="li-title">'+esc(q.question||'New question')+'</span></span><span class="chev">›</span></summary><div class="body">'+
+      draft.w.qs.map(function(q,i){return '<details class="adq"'+(i===0?' open':'')+'><summary><span class="q-n">'+(i+1)+'</span><span class="li-main"><span class="li-title">'+esc(q.question||'New question')+'</span></span><svg class="chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="body">'+
         '<input class="field" aria-label="Question" placeholder="e.g. Name a club that has won the FA Cup" value="'+esc(q.question)+'" '+bind('w.qs.'+i+'.question')+'>'+
-        TIERS.map(function(t,ti){return '<label class="tier-label" for="w'+i+'_'+ti+'">'+esc(t.name)+' <span>'+t.yds+' yds · '+t.pts+' pt'+(t.pts>1?'s':'')+'</span></label><textarea class="field" id="w'+i+'_'+ti+'" rows="3" '+bind('w.qs.'+i+'.tiers.'+ti)+'>'+esc(q.tiers[ti])+'</textarea>';}).join('')+
+        TIERS.map(function(t,ti){return '<label class="tier-label" for="w'+i+'_'+ti+'">'+esc(t.name)+' <span>'+t.yds+' yds, '+t.pts+' pt'+(t.pts>1?'s':'')+'</span></label><textarea class="field" id="w'+i+'_'+ti+'" rows="3" '+bind('w.qs.'+i+'.tiers.'+ti)+'>'+esc(q.tiers[ti])+'</textarea>';}).join('')+
         '<button class="pill danger small" style="margin-top:12px" onclick="draft.w.qs.splice('+i+',1);saveDraft();renderBuilder()">Remove question</button></div></details>';}).join('')+addBtn('Add question','draft.w.qs.push({question:\'\',tiers:[\'\',\'\',\'\',\'\',\'\']})')+'</div>';
   }else if(f==='picture'){
     h='<div class="card"><div class="pad" style="padding-bottom:8px"><h2 class="h-tile" style="font-size:24px">Photos</h2><p class="help">Each photo starts hidden and clears over the time you set. 5 points down to 1, nothing if time runs out. Use photos you have the right to use and add the credit.</p>'+
