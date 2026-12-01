@@ -264,6 +264,36 @@ textarea.field{min-height:96px;resize:vertical;font-size:15px;line-height:1.4;}
 .rv.clue{display:block;}
 .rv.clue small{display:block;font-size:12px;font-weight:600;color:var(--grey);letter-spacing:0.02em;}
 .rv.locked{background:transparent;border:1.5px dashed rgba(0,0,0,0.18);color:var(--grey);}
+.pips{display:flex;gap:5px;justify-content:flex-end;margin-top:8px;}
+.pips i{width:22px;height:6px;border-radius:3px;background:var(--ink);}
+.pips i.off{background:var(--grey-5);}
+.tl{padding:14px 24px 8px;}
+.st{display:grid;grid-template-columns:56px 22px 1fr;align-items:start;}
+.st .yr{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;padding-top:1px;}
+.st .rail{position:relative;align-self:stretch;display:flex;justify-content:center;}
+.st .rail::before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--grey-5);}
+.st:first-child .rail::before{top:10px;}
+.st:last-child .rail::before{bottom:auto;height:10px;}
+.st:only-child .rail::before{display:none;}
+.st .dot{position:relative;width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--ink);box-shadow:0 0 0 3px var(--light);}
+.st .club{padding:0 0 16px 12px;}
+.st .club b{display:block;font-size:18px;font-weight:600;letter-spacing:-0.01em;}
+.st .club small{display:block;font-size:13px;color:var(--grey);margin-top:2px;}
+.st.loan .yr{color:var(--grey);font-size:15px;padding-top:4px;}
+.st.loan .dot{display:none;}
+.st.loan .club{padding-left:34px;position:relative;}
+.st.loan .club::before{content:"";position:absolute;left:0;top:12px;width:26px;border-top:2px dashed var(--grey-5);}
+.st.loan .club b{font-weight:500;font-size:16px;color:var(--grey-2);}
+.st.lock .yr,.st.lock .club b{color:var(--grey-5);font-weight:500;}
+.st.lock .dot{background:var(--light);border:2px solid var(--grey-5);}
+.st.new .club,.st.new .yr{animation:pop .3s cubic-bezier(.34,1.56,.64,1);}
+.tl.done .st .yr{font-size:16px;}.tl.done .st .club b{font-size:16px;}.tl.done .st .club{padding-bottom:10px;}
+.rv-hero{padding:6px 24px 18px;}
+.rv-hero .who{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-0.03em;line-height:1.05;}
+.rv-hero .facts{font-size:16px;color:var(--grey);margin-top:6px;}
+.rv-hero .got{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:980px;font-weight:600;font-size:15px;background:var(--good-soft);color:var(--good);}
+.rv-hero .got.miss{background:var(--bad-soft);color:var(--bad);}
+@media (max-width:420px){.rv-hero .who{font-size:32px;}.st{grid-template-columns:48px 22px 1fr;}.st .yr{font-size:17px;}}
 
 /* higher or lower */
 .hol{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:16px 20px 4px;}
@@ -807,39 +837,78 @@ function playCareer(q){playReveal(q,'career');}
 function playWho(q){playReveal(q,'whoami');}
 function rvItems(x,kind){return kind==='career'?(x.clubs||[]):(x.clues||[]).filter(function(c){return String(c).trim();});}
 function rvStartShown(x,kind){var n=rvItems(x,kind).length;return kind==='career'?Math.min(2,n):Math.min(1,n);}
+// Country and two kit colours for clubs that come up a lot. Unknown clubs get a plain dot and no country.
+var CLUBS={
+'arsenal':['England','#EF0107','#FFFFFF'],'aston villa':['England','#670E36','#95BFE5'],'birmingham city':['England','#0000FF','#FFFFFF'],'blackburn rovers':['England','#009EE0','#FFFFFF'],'bolton wanderers':['England','#FFFFFF','#263C7E'],'bournemouth':['England','#DA291C','#111111'],'brighton':['England','#0057B8','#FFFFFF'],'bristol city':['England','#E21A23','#FFFFFF'],'burnley':['England','#6C1D45','#99D6EA'],'charlton athletic':['England','#D4021D','#FFFFFF'],'chelsea':['England','#034694','#FFFFFF'],'coventry city':['England','#59CBE8','#FFFFFF'],'crystal palace':['England','#1B458F','#C4122E'],'derby county':['England','#FFFFFF','#111111'],'everton':['England','#003399','#FFFFFF'],'fulham':['England','#FFFFFF','#111111'],'hartlepool united':['England','#1D3F8C','#FFFFFF'],'hull city':['England','#F5A12D','#111111'],'ipswich town':['England','#0044A9','#FFFFFF'],'leeds united':['England','#FFFFFF','#1D428A'],'leicester city':['England','#003090','#FDBE11'],'liverpool':['England','#C8102E','#FFFFFF'],'manchester city':['England','#6CABDD','#FFFFFF'],'manchester united':['England','#DA291C','#111111'],'middlesbrough':['England','#E11B22','#FFFFFF'],'newcastle united':['England','#111111','#FFFFFF'],'norwich city':['England','#FFF200','#00A650'],'nottingham forest':['England','#DD0000','#FFFFFF'],'portsmouth':['England','#001489','#FFFFFF'],'qpr':['England','#1D5BA4','#FFFFFF'],'queens park rangers':['England','#1D5BA4','#FFFFFF'],'reading':['England','#004494','#FFFFFF'],'sheffield united':['England','#EE2737','#FFFFFF'],'sheffield wednesday':['England','#4A7AB9','#FFFFFF'],'southampton':['England','#D71920','#FFFFFF'],'stoke city':['England','#E03A3E','#FFFFFF'],'sunderland':['England','#EB172B','#FFFFFF'],'tottenham':['England','#132257','#FFFFFF'],'tottenham hotspur':['England','#132257','#FFFFFF'],'watford':['England','#FBEE23','#ED2127'],'west brom':['England','#122F67','#FFFFFF'],'west bromwich albion':['England','#122F67','#FFFFFF'],'west ham':['England','#7A263A','#1BB1E7'],'west ham united':['England','#7A263A','#1BB1E7'],'wigan athletic':['England','#1D59AF','#FFFFFF'],'wolves':['England','#FDB913','#231F20'],'wolverhampton wanderers':['England','#FDB913','#231F20'],
+'celtic':['Scotland','#018749','#FFFFFF'],'rangers':['Scotland','#1B458F','#FFFFFF'],'st mirren':['Scotland','#111111','#FFFFFF'],
+'real madrid':['Spain','#FFFFFF','#FEBE10'],'barcelona':['Spain','#A50044','#004D98'],'atletico madrid':['Spain','#CB3524','#FFFFFF'],'valencia':['Spain','#FFFFFF','#EE3524'],'villarreal':['Spain','#FFE667','#005187'],'valladolid':['Spain','#5C2D91','#FFFFFF'],'real valladolid':['Spain','#5C2D91','#FFFFFF'],'levante':['Spain','#004D98','#A50044'],'sevilla':['Spain','#FFFFFF','#D81E05'],
+'juventus':['Italy','#111111','#FFFFFF'],'ac milan':['Italy','#FB090B','#111111'],'inter milan':['Italy','#0068A8','#111111'],'inter':['Italy','#0068A8','#111111'],'roma':['Italy','#8E1F2F','#F0BC42'],'lazio':['Italy','#87D8F7','#FFFFFF'],'napoli':['Italy','#12A0D7','#FFFFFF'],
+'paris saint germain':['France','#004170','#DA291C'],'psg':['France','#004170','#DA291C'],'marseille':['France','#FFFFFF','#2FAEE0'],'monaco':['France','#E51B22','#FFFFFF'],'metz':['France','#7A1F2B','#F2C94C'],'montpellier':['France','#00205B','#F47920'],'nantes':['France','#FCD405','#00964F'],'lyon':['France','#FFFFFF','#1C3F94'],
+'bayern munich':['Germany','#DC052D','#FFFFFF'],'borussia dortmund':['Germany','#FDE100','#111111'],
+'ajax':['Netherlands','#D2122E','#FFFFFF'],'psv':['Netherlands','#ED1C24','#FFFFFF'],'feyenoord':['Netherlands','#E4002B','#FFFFFF'],
+'benfica':['Portugal','#E83030','#FFFFFF'],'porto':['Portugal','#00428C','#FFFFFF'],'sporting cp':['Portugal','#008057','#FFFFFF'],'sporting lisbon':['Portugal','#008057','#FFFFFF'],
+'anderlecht':['Belgium','#4E2A84','#FFFFFF'],'malmo':['Sweden','#87CEEB','#FFFFFF'],'odense':['Denmark','#0050A0','#FFFFFF'],'fenerbahce':['Turkey','#FFED00','#163962'],'galatasaray':['Turkey','#A90432','#FDB912'],'besiktas':['Turkey','#111111','#FFFFFF'],'larissa':['Greece','#B5121B','#FFFFFF'],'partizan':['Serbia','#111111','#FFFFFF'],'hapoel tel aviv':['Israel','#E30613','#FFFFFF'],'qatar sc':['Qatar','#2E3192','#FFDD00'],
+'boca juniors':['Argentina','#103F79','#F3B229'],'river plate':['Argentina','#FFFFFF','#E30613'],'independiente':['Argentina','#E30613','#FFFFFF'],'newell s old boys':['Argentina','#E30613','#111111'],'sporting cristal':['Peru','#4FA3D9','#FFFFFF'],'universitario':['Peru','#F1E6C8','#9B1B1E'],'penarol':['Uruguay','#FFD200','#111111'],'internacional':['Brazil','#E30613','#FFFFFF'],
+'la galaxy':['USA','#00245D','#FFD200'],'toronto fc':['Canada','#B81137','#455560'],'shanghai shenhua':['China','#1B3F8F','#FFFFFF'],'cerezo osaka':['Japan','#EC008C','#1B2A5C'],'mumbai city':['India','#5CB6E7','#FFFFFF'],'chennaiyin':['India','#005BAC','#F2C400'],'atk':['India','#E30613','#FFFFFF'],'kitchee':['Hong Kong','#3E8EDE','#FFFFFF']};
+function clubInfo(it){
+  var raw=String(it.club||it||''),loan=/\(\s*loan\s*\)|\[\s*l\s*\]/i.test(raw)||!!it.loan;
+  var name=raw.replace(/\(\s*loan\s*\)|\[\s*l\s*\]/ig,'').trim(),k=normAns(name).replace(/ fc$/,''),c=CLUBS[k]||[];
+  return {name:name,key:k,loan:loan,country:it.country||c[0]||'',colors:it.colors||(c[1]?[c[1],c[2]||c[1]]:null)};
+}
+function dotStyle(ci){if(!ci.colors)return '';var a=ci.colors[0],b=ci.colors[1],light=function(h){return /^#(F|E)[0-9A-F](F|E)[0-9A-F](F|E)/i.test(h);};
+  return ' style="background:linear-gradient(90deg,'+a+' 50%,'+b+' 50%)'+(light(a)||light(b)?';outline:1px solid rgba(0,0,0,0.25);outline-offset:-1px':'')+'"';}
+function pipsHtml(p){var h='';for(var k=1;k<=5;k++)h+='<i'+(k>p?' class="off"':'')+'></i>';return h;}
+function careerFacts(items){
+  var infos=items.map(clubInfo),seen={},clubs=0,spells={},countries={},allC=true;
+  infos.forEach(function(ci){if(!seen[ci.key]){seen[ci.key]=1;clubs++;}else if(!ci.loan)spells[ci.name]=(spells[ci.name]||1)+1;if(ci.country)countries[ci.country]=1;else allC=false;});
+  var f=[clubs+' club'+(clubs>1?'s':'')];var nc=Object.keys(countries).length;if(allC&&nc)f.push(nc+' countr'+(nc>1?'ies':'y'));
+  Object.keys(spells).forEach(function(n){f.push(spells[n]+' spells at '+n);});return f.join(', ');
+}
 function playReveal(q,kind){RV={kind:kind,i:0,res:[],shown:0,state:'',at:0,fin:false};gameShell('<div id="rg"></div>');rvShow();}
 function rvPts(){var x=currentQuiz.questions[RV.i];return Math.max(1,5-(RV.shown-rvStartShown(x,RV.kind)));}
 function rvRender(){
   var x=currentQuiz.questions[RV.i],items=rvItems(x,RV.kind);
-  $('rl').innerHTML=items.map(function(it,k){
+  if(RV.kind==='career'){
+    $('rl').className='tl'+(RV.state==='done'?' done':'');
+    $('rl').innerHTML=items.map(function(it,k){
+      if(k>=RV.shown)return '<div class="st lock"><div class="yr">?</div><div class="rail"><i class="dot"></i></div><div class="club"><b>Club '+(k+1)+'</b></div></div>';
+      var ci=clubInfo(it),sub=ci.loan?('Loan'+(ci.country?', '+ci.country:'')):ci.country;
+      return '<div class="st'+(ci.loan?' loan':'')+(k===RV.newest&&RV.state!=='done'?' new':'')+'"><div class="yr">'+esc(it.years||'')+'</div><div class="rail"><i class="dot"'+dotStyle(ci)+'></i></div><div class="club"><b>'+esc(ci.name)+'</b>'+(sub&&RV.state!=='done'?'<small>'+esc(sub)+'</small>':'')+'</div></div>';
+    }).join('');
+  }else $('rl').innerHTML=items.map(function(it,k){
     if(k>=RV.shown)return RV.kind==='career'?'<div class="rv locked"><span class="yr">Club '+(k+1)+'</span><span>Hidden</span></div>':'<div class="rv clue locked"><small>CLUE '+(k+1)+'</small>Locked</div>';
     if(RV.kind==='career')return '<div class="rv pop"><span class="yr num">'+esc(it.years||'')+'</span><span class="c">'+esc(it.club||it)+'</span></div>';
     return '<div class="rv clue pop"><small>CLUE '+(k+1)+'</small>'+esc(it)+'</div>';
   }).join('');
-  $('rp').textContent=rvPts();
+  if(RV.state!=='done'){$('rp').textContent=rvPts();$('rpips').innerHTML=pipsHtml(rvPts());}
   var more=$('rmore');if(more)more.disabled=RV.shown>=items.length;
 }
 function rvShow(){
-  var q=currentQuiz,x=q.questions[RV.i],n=q.questions.length;RV.state='aim';RV.shown=rvStartShown(x,RV.kind);
-  $('rg').innerHTML='<div class="card"><div class="status"><div><div class="k">Player</div><div class="v num">'+(RV.i+1)+'<span>/'+n+'</span></div></div><div style="text-align:right"><div class="k">Worth now</div><div class="v num" id="rp">5</div></div></div>'+
-    '<h2 class="q-title">'+(RV.kind==='career'?'Whose career is this?':'Who am I?')+'</h2><div class="reveal-list" id="rl" aria-live="polite"></div>'+
+  var q=currentQuiz,x=q.questions[RV.i],n=q.questions.length;RV.state='aim';RV.shown=rvStartShown(x,RV.kind);RV.newest=-1;
+  $('rg').innerHTML='<div class="card"><div class="status"><div><div class="k">Player</div><div class="v num">'+(RV.i+1)+'<span>/'+n+'</span></div></div><div style="text-align:right"><div class="k" id="rpk">Worth now</div><div class="v num" id="rp">5</div><div class="pips" id="rpips" aria-hidden="true"></div></div></div>'+
+    '<h2 class="q-title" id="rq">'+(RV.kind==='career'?'Whose career is this?':'Who am I?')+'</h2><div id="rhero" aria-live="polite"></div><div class="reveal-list" id="rl" aria-live="polite"></div>'+
     '<div id="rf"><div class="answer"><div class="row-input"><label class="sr" for="ri">Player’s name</label><input class="field" id="ri" placeholder="Player’s name" autocomplete="off" spellcheck="false"><button class="pill" onclick="rvGuess()">Guess</button></div></div>'+
     '<p class="feedback" id="rfb" role="status">A wrong guess reveals the next '+(RV.kind==='career'?'club':'clue')+'.</p>'+
     '<div class="actions"><button class="pill quiet" id="rmore" onclick="rvMore()">Show next '+(RV.kind==='career'?'club':'clue')+'</button><button class="pill quiet" onclick="rvResolve(0)">Pass</button></div></div></div>';
   rvRender();var ri=$('ri');ri.addEventListener('keydown',function(e){if(e.key==='Enter')rvGuess();});ri.focus();
 }
-function rvMore(){var items=rvItems(currentQuiz.questions[RV.i],RV.kind);if(RV.shown<items.length){RV.shown++;rvRender();return true;}return false;}
+function rvMore(){var items=rvItems(currentQuiz.questions[RV.i],RV.kind);if(RV.shown<items.length){RV.newest=RV.shown;RV.shown++;rvRender();return true;}return false;}
 function rvGuess(){
   if(RV.state!=='aim')return;var x=currentQuiz.questions[RV.i],ri=$('ri'),v=ri.value.trim();if(!v)return;
   if(isRight(v,x.answers)){rvResolve(rvPts());return;}
   ri.value='';shake(ri);
-  if(rvMore()){$('rfb').className='feedback bad';$('rfb').textContent='Not him. Another '+(RV.kind==='career'?'club':'clue')+' revealed.';}
+  if(rvMore()){var its=rvItems(x,RV.kind);$('rfb').className='feedback bad';$('rfb').textContent='Not him. '+(RV.kind==='career'?clubInfo(its[RV.shown-1]).name:'Another clue')+' revealed.';}
   else rvResolve(0);
 }
 function rvResolve(pts){
   if(RV.state!=='aim')return;RV.state='done';var q=currentQuiz,x=q.questions[RV.i],last=RV.i===q.questions.length-1,name=titleCase(splitAlts(x.answers)[0]);
-  RV.res.push(pts);RV.shown=rvItems(x,RV.kind).length;rvRender();$('rp').textContent=pts;
-  $('rf').innerHTML='<p class="feedback '+(pts?'good':'bad')+'" style="font-size:17px">'+(pts?esc(name)+'. +'+pts+' point'+(pts>1?'s':''):'It was '+esc(name)+'.')+'</p><div class="actions"><button class="pill" id="rn">'+(last?'See results':'Next player')+'</button></div>';
+  var items=rvItems(x,RV.kind),seen=RV.shown,unit=RV.kind==='career'?'club':'clue';
+  RV.res.push(pts);RV.shown=items.length;rvRender();$('rp').textContent=pts;$('rpk').textContent='Scored';$('rpips').innerHTML=pipsHtml(pts);
+  $('rq').style.display='none';
+  $('rhero').className='rv-hero pop';
+  $('rhero').innerHTML='<div class="who">'+esc(name)+'</div>'+(RV.kind==='career'?'<div class="facts">'+esc(careerFacts(items))+'</div>':'')+
+    '<span class="got'+(pts?'':' miss')+'">'+(pts?'Got it with '+seen+' '+unit+(seen>1?'s':'')+' showing. +'+pts+' point'+(pts>1?'s':''):'Not this time. No points')+'</span>';
+  $('rf').innerHTML='<div class="actions"><button class="pill" id="rn">'+(last?'See results':'Next player')+'</button></div>';
   RV.at=Date.now();$('rn').onclick=function(){if(Date.now()-RV.at<400)return;if(last)rvFinish();else{RV.i++;rvShow();toTop();}};
   setTimeout(function(){var b=$('rn');if(b)b.focus();},400);
 }
@@ -1020,7 +1089,7 @@ function payload(){
     for(var p=0;p<ps.length;p++){if(!ps[p].imageUrl.trim())return{err:'Photo '+(p+1)+' needs an image link.'};if(!splitAlts(ps[p].answers).length)return{err:'Photo '+(p+1)+' needs the player’s name.'};}
     base.timer=Math.max(5,Number(d.pic.timer)||20);base.mode=d.pic.mode;base.questions=ps.map(function(r){var o={imageUrl:r.imageUrl.trim(),answers:splitAlts(r.answers)};if(r.credit.trim())o.credit=r.credit.trim();if(r.prompt.trim())o.prompt=r.prompt.trim();return o;});}
   else if(f==='career'){var cs=d.car.qs.filter(function(r){return r.clubs.trim()||r.answers.trim();});if(!cs.length)return{err:'Add at least one player.'};
-    base.questions=[];for(var c=0;c<cs.length;c++){var cl=lines(cs[c].clubs).map(function(l){var s=l.split('|');return s.length>1?{years:s[0].trim(),club:s.slice(1).join('|').trim()}:{years:'',club:l};});
+    base.questions=[];for(var c=0;c<cs.length;c++){var cl=lines(cs[c].clubs).map(function(l){var s=l.split('|').map(function(x){return x.trim();});if(s.length<2)return{years:'',club:l};var o={years:s[0],club:s[1]};if(s[2])o.country=s[2];return o;});
       if(cl.length<3)return{err:'Player '+(c+1)+' needs at least three clubs.'};if(!splitAlts(cs[c].answers).length)return{err:'Player '+(c+1)+' needs a name.'};base.questions.push({clubs:cl,answers:splitAlts(cs[c].answers)});}}
   else if(f==='whoami'){var hs=d.who.qs.filter(function(r){return r.answers.trim()||r.clues.some(function(x){return x.trim();});});if(!hs.length)return{err:'Add at least one player.'};
     base.questions=[];for(var w=0;w<hs.length;w++){var cl2=hs[w].clues.map(function(x){return x.trim();}).filter(Boolean);if(cl2.length<2)return{err:'Player '+(w+1)+' needs at least two clues.'};if(!splitAlts(hs[w].answers).length)return{err:'Player '+(w+1)+' needs a name.'};base.questions.push({clues:cl2,answers:splitAlts(hs[w].answers)});}}
@@ -1052,7 +1121,7 @@ function importGame(){
   if(t==='tenable'){var it=g.items||[];draft.ten={prompt:g.prompt||'',items:nArr(10,function(){return'';}),stats:nArr(10,function(){return'';})};it.slice(0,10).forEach(function(x,k){draft.ten.items[k]=j(x.answers);draft.ten.stats[k]=x.stat||'';});}
   if(t==='worldies')draft.w={timer:g.timer===undefined?25:g.timer,qs:(g.questions||[]).map(function(q){return{question:q.question||'',tiers:[0,1,2,3,4].map(function(k){return((q.tiers||[])[k]||[]).map(j).join('\n');})};})};
   if(t==='picture')draft.pic={timer:g.timer||20,mode:g.mode==='zoom'?'zoom':'blur',qs:(g.questions||[]).map(function(q){return{imageUrl:q.imageUrl||'',answers:j(q.answers),credit:q.credit||'',prompt:q.prompt||''};})};
-  if(t==='career')draft.car={qs:(g.questions||[]).map(function(q){return{clubs:(q.clubs||[]).map(function(c){return typeof c==='string'?c:(c.years?c.years+' | ':'')+c.club;}).join('\n'),answers:j(q.answers)};})};
+  if(t==='career')draft.car={qs:(g.questions||[]).map(function(q){return{clubs:(q.clubs||[]).map(function(c){return typeof c==='string'?c:(c.years?c.years+' | ':'')+c.club+(c.country?' | '+c.country:'');}).join('\n'),answers:j(q.answers)};})};
   if(t==='whoami')draft.who={qs:(g.questions||[]).map(function(q){var c=(q.clues||[]).slice(0,5);while(c.length<5)c.push('');return{clues:c,answers:j(q.answers)};})};
   if(t==='hol')draft.hol={prompt:g.prompt||'',items:(g.items||[]).map(function(x){return x.name+' | '+x.value+(x.note?' | '+x.note:'');}).join('\n')};
   saveDraft();renderAdmin();msg('sm','Filled in from your paste. Check it, then Save and go live.',true);
