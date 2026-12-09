@@ -1034,10 +1034,11 @@ var GR={};
 function grLinks(q){return (q.links||[]).map(function(l){return{tiles:(l.tiles||[]).map(String),alts:splitAlts(l.answers)};});}
 function playGrid(q){
   var T=(q.tiles||[]).map(gTile),lim=q.timer===undefined||q.timer===''?180:Math.max(0,Number(q.timer)||0);
-  GR={T:T,L:grLinks(q),sel:[],used:{},usedLink:{},found:[],start:Date.now(),lim:lim,done:false,fin:false};
+  var hasC=T.some(function(t){return t.kind==='country';}),hasH=T.some(function(t){return t.kind==='honour';}),aw=hasC&&hasH?'a flag or a trophy':hasC?'a flag':'a trophy';
+  GR={T:T,L:grLinks(q),anchor:!!q.anchor,aw:aw,sel:[],used:{},usedLink:{},found:[],start:Date.now(),lim:lim,done:false,fin:false};
   gameShell('<div class="card" style="overflow:clip"><div class="status"><div><div class="k">Points</div><div class="v num" id="gs">0<span>/'+T.length+'</span></div></div><div style="text-align:right"><div class="k">'+(lim?'Time left':'Time')+'</div><div class="v num" id="gtm">'+fmtTime(lim)+'</div></div></div>'+
     (lim?'<div class="timebar" id="gtb"><i id="gbar" style="width:100%"></i></div>':'')+
-    '<h2 class="q-title" style="text-align:center">Pick two or more tiles, then name a player who links them all.</h2>'+(q.prompt?'<p class="feedback" style="text-align:center;padding-top:0">'+esc(q.prompt)+'</p>':'')+
+    '<h2 class="q-title" style="text-align:center">Pick two or more tiles'+(q.anchor?', including '+aw+',':'')+' then name a player who links them all.</h2>'+(q.prompt?'<p class="feedback" style="text-align:center;padding-top:0">'+esc(q.prompt)+'</p>':'')+
     '<div class="gboard" id="gb" role="group" aria-label="The grid">'+T.map(function(t,i){return '<button class="gt" id="gt'+i+'" aria-pressed="false" onclick="grTap('+i+')">'+gIcon(t)+'<span>'+esc(t.label)+'</span><small class="by" id="gby'+i+'"></small></button>';}).join('')+'</div>'+
     '<div class="gbar" id="gbar2"><p class="gpick" id="gp" aria-live="polite"></p><div class="answer" style="padding-top:8px"><div class="row-input"><label class="sr" for="gi">Player’s name</label><input class="field" id="gi" placeholder="Player’s name" autocomplete="off" spellcheck="false"><button class="pill" onclick="grGuess()">Link</button></div></div>'+
     '<p class="feedback" id="gf" role="status" style="padding-bottom:10px"></p></div><div class="actions" id="gdone"><button class="pill quiet" onclick="grClear()">Clear tiles</button><button class="pill quiet" onclick="grGiveUp()">I’m done</button></div></div>');
@@ -1064,6 +1065,7 @@ function grClear(){GR.sel.forEach(function(i){$('gt'+i).setAttribute('aria-press
 function grGuess(){
   if(GR.done)return;var gi=$('gi'),fb=$('gf'),v=gi.value.trim();
   if(GR.sel.length<2){fb.className='feedback bad';fb.textContent='Pick at least two tiles first.';shake($('gp'));return;}
+  if(GR.anchor&&GR.sel.every(function(i){return GR.T[i].kind==='club';})){fb.className='feedback bad';fb.textContent='Every link needs '+GR.aw+' tile.';shake($('gp'));return;}
   if(!v){gi.focus();return;}
   var r=grCheck(v,GR.sel.map(function(i){return GR.T[i].id;}));
   if(r.ok===undefined){gi.value='';shake(gi);fb.className='feedback bad';fb.textContent=r.why;gi.focus();return;}
@@ -1097,7 +1099,7 @@ function grLeftovers(){
   var left={},out=[];GR.T.forEach(function(t,i){if(GR.used[i]===undefined)left[t.id]=i;});
   var pool=GR.L.map(function(l,i){return i;}).filter(function(i){return!GR.usedLink[i];});
   while(Object.keys(left).length){
-    var bi=-1,bt=[];pool.forEach(function(i){var t=GR.L[i].tiles.filter(function(id){return left[id]!==undefined;});if(t.length>bt.length){bt=t;bi=i;}});
+    var bi=-1,bt=[];pool.forEach(function(i){var t=GR.L[i].tiles.filter(function(id){return left[id]!==undefined;});if(GR.anchor&&t.every(function(id){return GR.T[left[id]].kind==='club';}))return;if(t.length>bt.length){bt=t;bi=i;}});
     if(bi<0)break;out.push({name:GR.L[bi].alts[0],tiles:bt.map(function(id){return left[id];})});bt.forEach(function(id){delete left[id];});pool.splice(pool.indexOf(bi),1);
   }
   return out;
@@ -1162,7 +1164,7 @@ function blankDraft(){return{format:'standard',title:'',cover:{image:'',video:''
   car:{qs:nArr(8,function(){return{clubs:'',answers:''};})},
   who:{qs:nArr(6,function(){return{clues:['','','','',''],answers:''};})},
   hol:{prompt:'',items:''},
-  grid:{timer:180,prompt:'',tiles:'',links:''}};}
+  grid:{timer:180,prompt:'',anchor:false,tiles:'',links:''}};}
 var draft=blankDraft();
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}catch(e){}}
 function loadDraft(){try{var d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(d&&d.std&&d.pic&&d.hol){var b=blankDraft();for(var k in b)if(d[k]===undefined)d[k]=b[k];draft=d;}}catch(e){}}
@@ -1242,6 +1244,7 @@ function renderBuilder(){
     h='<div class="card pad"><h2 class="h-tile" style="font-size:24px">The grid</h2><p class="help">One tile per line as <em>label | kind</em>, where kind is club, country or honour. 30 tiles makes a 5 by 6 board. A club not on the built-in list can take two colours: <em>Hearts | club | #8B1E3F #FFFFFF</em>.</p>'+
       '<label class="label" for="gtt">Seconds on the clock (0 for no limit)</label><input class="field" id="gtt" type="number" min="0" inputmode="numeric" style="max-width:140px" value="'+esc(draft.grid.timer)+'" '+bind('grid.timer')+'>'+
       '<label class="label" for="gpr">Line under the question (optional)</label><input class="field" id="gpr" placeholder="e.g. Any club, any era" value="'+esc(draft.grid.prompt||'')+'" '+bind('grid.prompt')+'>'+
+      '<label class="label" style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" '+(draft.grid.anchor?'checked ':'')+'onchange="setPath(\'grid.anchor\',this.checked)"> Every link needs a country or honour tile, so your list can be complete</label>'+
       '<label class="label" for="gtl">Tiles</label><textarea class="field" id="gtl" rows="12" placeholder="Newcastle United | club&#10;France | country&#10;Premier League winner | honour" '+bind('grid.tiles')+'>'+esc(draft.grid.tiles)+'</textarea>'+
       '<label class="label" for="gl">Players</label><p class="help" style="margin-top:0">One per line as <em>name, other spellings | tile + tile + tile</em>. List every tile on the board he fits, because any guess for a tile you leave off is marked wrong.</p><textarea class="field" id="gl" rows="12" placeholder="Damien Duff | Blackburn Rovers + Chelsea + Newcastle United + Ireland" '+bind('grid.links')+'>'+esc(draft.grid.links)+'</textarea></div>';
   }
@@ -1280,7 +1283,7 @@ function payload(){
       for(var ti=0;ti<tl.length;ti++){var id=byLab[normAns(tl[ti])];if(!id)return{err:'“'+tl[ti]+'” (for '+al[0]+') isn’t one of the tiles.'};if(ids.indexOf(id)<0)ids.push(id);cov[id]=1;}
       if(ids.length<2)return{err:al[0]+' needs at least two tiles.'};gls.push({tiles:ids,answers:al});}
     for(var gc=0;gc<gts.length;gc++)if(!cov[gts[gc].id])return{err:'No player links “'+gts[gc].label+'”, so nobody could clear it.'};
-    base.timer=Math.max(0,Number(d.grid.timer)||0);if(String(d.grid.prompt||'').trim())base.prompt=String(d.grid.prompt).trim();base.tiles=gts;base.links=gls;}
+    base.timer=Math.max(0,Number(d.grid.timer)||0);if(String(d.grid.prompt||'').trim())base.prompt=String(d.grid.prompt).trim();if(d.grid.anchor){base.anchor=true;var noA=gls.filter(function(l){return l.tiles.every(function(id){return gts[Number(id)-1].kind==='club';});});if(noA.length)return{err:noA[0].answers[0]+' only links clubs. With the country or honour rule on, every player needs one.'};}base.tiles=gts;base.links=gls;}
   return{body:base};
 }
 async function saveGame(){
@@ -1309,7 +1312,7 @@ function importGame(){
   if(t==='whoami')draft.who={qs:(g.questions||[]).map(function(q){var c=(q.clues||[]).slice(0,5);while(c.length<5)c.push('');return{clues:c,answers:j(q.answers)};})};
   if(t==='hol')draft.hol={prompt:g.prompt||'',items:(g.items||[]).map(function(x){return x.name+' | '+x.value+(x.note?' | '+x.note:'');}).join('\n')};
   if(t==='grid'){var lab={};(g.tiles||[]).forEach(function(x,i){var tt=gTile(x,i);lab[tt.id]=tt.label;});
-    draft.grid={timer:g.timer===undefined?180:g.timer,prompt:g.prompt||'',tiles:(g.tiles||[]).map(function(x,i){var tt=gTile(x,i);return tt.label+' | '+tt.kind+(x.colors?' | '+x.colors.join(' '):'');}).join('\n'),
+    draft.grid={timer:g.timer===undefined?180:g.timer,prompt:g.prompt||'',anchor:!!g.anchor,tiles:(g.tiles||[]).map(function(x,i){var tt=gTile(x,i);return tt.label+' | '+tt.kind+(x.colors?' | '+x.colors.join(' '):'');}).join('\n'),
       links:(g.links||[]).map(function(l){return j(l.answers)+' | '+(l.tiles||[]).map(function(id){return lab[String(id)]||id;}).join(' + ');}).join('\n')};}
   saveDraft();renderAdmin();msg('sm','Filled in from your paste. Check it, then Save and go live.',true);
 }
