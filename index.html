@@ -418,6 +418,9 @@ details.adq .body{padding:0 24px 18px;}
 .gi.flag{width:28px;height:21px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,0.12);background-color:var(--grey-6);}
 .gi.flag.code{box-shadow:inset 0 0 0 1px rgba(0,0,0,0.12);}
 .gi.code{display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;letter-spacing:0.04em;color:var(--grey);}
+.gi.shield{width:24px;height:26px;}
+.art-grid .gi.shield{width:20px;height:22px;}
+.gt[aria-pressed="true"] .gi.shield path{stroke:rgba(255,255,255,0.9);stroke-width:1.5;}
 .gi.cup{width:20px;height:20px;}
 .gpick{font-size:15px;color:var(--grey);padding:4px 24px 0;min-height:26px;}
 .gpick b{color:var(--ink);font-weight:600;}
@@ -1015,8 +1018,14 @@ var FLAG_CODES={"afghanistan":"af","african union":"afu","aland islands":"ax","a
 var CUP='<svg class="gi cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 20h6M10 17h4"/></svg>';
 function gKind(k){k=String(k||'').toLowerCase();return k==='country'||k==='nation'||k==='flag'?'country':k==='honour'||k==='honor'||k==='trophy'||k==='award'?'honour':k==='club'||!k?'club':'other';}
 function gTile(t,i){return{id:String(t.id!==undefined&&t.id!==''?t.id:i+1),label:String(t.label||''),kind:gKind(t.kind),colors:t.colors};}
+// Our own plain shield in the club's two colours: no crest, no real or game badge artwork
+var SHIELD_N=0;
+function gShield(ci){
+  var a=ci.colors?ci.colors[0]:'#D2D2D7',b=ci.colors?ci.colors[1]:'#D2D2D7',id='sh'+(++SHIELD_N),d='M2 2.5h20v9c0 6.3-4.4 10.4-10 12.5C6.4 21.9 2 17.8 2 11.5z';
+  return '<svg class="gi shield" viewBox="0 0 24 26" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="'+d+'"/></clipPath></defs><g clip-path="url(#'+id+')"><rect width="12" height="26" fill="'+a+'"/><rect x="12" width="12" height="26" fill="'+b+'"/></g><path d="'+d+'" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="1"/></svg>';
+}
 function gIcon(t){
-  if(t.kind==='club'){var ci=clubInfo({club:t.label,colors:t.colors});return '<i class="gi dot"'+dotStyle(ci)+'></i>';}
+  if(t.kind==='club'){var ci=clubInfo({club:t.label,colors:t.colors});return gShield(ci);}
   if(t.kind==='country'){var f=FLAG_CODES[normAns(t.label).replace(/^the /,'')];return f?'<img class="gi flag" src="flags/'+f+'.svg" alt="" loading="lazy">':'<i class="gi flag code">'+esc(normAns(t.label).replace(/[^a-z]/g,'').slice(0,3).toUpperCase())+'</i>';}
   if(t.kind==='honour')return CUP;
   return '';
