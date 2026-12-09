@@ -1074,7 +1074,7 @@ function grGuess(){
   if(!v){gi.focus();return;}
   var r=grCheck(v,GR.sel.map(function(i){return GR.T[i].id;}));
   if(r.ok===undefined){gi.value='';shake(gi);fb.className='feedback bad';fb.textContent=r.why;gi.focus();return;}
-  var L=GR.L[r.ok],nm=titleCase(L.alts[0]),last=nm.split(' ').pop(),n=GR.sel.length;
+  var L=GR.L[r.ok],nm=L.alts[0],last=nm.split(' ').pop(),n=GR.sel.length;
   GR.usedLink[r.ok]=1;GR.found.push({link:r.ok,tiles:GR.sel.slice(),name:nm});
   GR.sel.forEach(function(i){GR.used[i]=r.ok;var b=$('gt'+i);b.classList.add('used','pop');b.setAttribute('aria-pressed','false');b.disabled=true;$('gby'+i).textContent=last;});
   GR.sel=[];grPick();gi.value='';
@@ -1086,12 +1086,14 @@ function grGuess(){
 // hasn't been used, and every picked tile is one of his.
 function grCheck(v,ids){
   var entries=GR.L.map(function(l){return l.alts;}),shared=sharedLast(entries),g=normAns(v),best=0,hits=[];
-  entries.forEach(function(a,i){var m=matchScore(v,a,shared);if(m>best){best=m;hits=[i];}else if(m&&m===best)hits.push(i);});
+  // Every listed player the guess could mean, closest first, so "Kane" still finds Harry Kane even though it is one letter off Kanu
+  var sc=entries.map(function(a){return matchScore(v,a,shared);});sc.forEach(function(m,i){if(m){hits.push(i);best=Math.max(best,m);}});
+  hits.sort(function(a,b){return sc[b]-sc[a];});
   // "Keane" with Roy and Robbie both listed: ask for a first name rather than guess (or typo-match Kane)
   if(shared[g]&&best<2)return{why:'More than one '+titleCase(g)+' on our list. Add a first name.'};
   if(!hits.length)return{why:'“'+v+'” isn’t on our list.'};
   var fresh=hits.filter(function(i){return!GR.usedLink[i];});
-  if(!fresh.length)return{why:'You’ve already used '+titleCase(GR.L[hits[0]].alts[0])+'.'};
+  if(!fresh.length)return{why:'You’ve already used '+GR.L[hits[0]].alts[0]+'.'};
   for(var k=0;k<fresh.length;k++){var t=GR.L[fresh[k]].tiles;if(ids.every(function(id){return t.indexOf(id)>=0;}))return{ok:fresh[k]};}
   return{why:'Not quite. He doesn’t link all of those tiles.'};
 }
@@ -1103,7 +1105,7 @@ function grLeftovers(){
   var pool=GR.L.map(function(l,i){return i;}).filter(function(i){return!GR.usedLink[i];});
   while(Object.keys(left).length){
     var bi=-1,bt=[];pool.forEach(function(i){var t=GR.L[i].tiles.filter(function(id){return left[id]!==undefined;});if(t.length>bt.length){bt=t;bi=i;}});
-    if(bi<0)break;out.push({name:titleCase(GR.L[bi].alts[0]),tiles:bt.map(function(id){return left[id];})});bt.forEach(function(id){delete left[id];});pool.splice(pool.indexOf(bi),1);
+    if(bi<0)break;out.push({name:GR.L[bi].alts[0],tiles:bt.map(function(id){return left[id];})});bt.forEach(function(id){delete left[id];});pool.splice(pool.indexOf(bi),1);
   }
   return out;
 }
