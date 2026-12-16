@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#161617">
+<script>/* CHRISTMAS */
+/* Christmas theme. FESTIVE: 'auto' runs from 1 December to 6 January, true forces it on, false turns it off.
+   Add ?xmas=1 or ?xmas=0 to the address to preview either way. To remove it entirely, delete the blocks marked CHRISTMAS. */
+var FESTIVE='auto';
+(function(){var m=/[?&]xmas=([01])/.exec(location.search),d=new Date(),on=FESTIVE===true||(FESTIVE==='auto'&&(d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6)));
+  if(m)on=m[1]==='1';if(on)document.documentElement.classList.add('xmas');})();
+</script>
 <title>Papa New Quizzes</title>
 <style>
 /* ── TOKENS (apple.com-style: fixed black and light tiles) ─────── */
@@ -432,6 +439,32 @@ details.adq .body{padding:0 24px 18px;}
 .art-grid .gi.dot{width:16px;height:16px;}
 .art-grid .gi.flag{width:24px;height:18px;}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;}.callout{opacity:1;}}
+
+/* ── CHRISTMAS (only when <html class="xmas">) ─────────────────── */
+.xmas{--club-1:#F5F5F7;--club-2:#C8102E;--club-3:#1E7B45;}
+.xmas .tile.dark::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background-image:radial-gradient(circle at 46% 24%,rgba(255,255,255,0.57) 1.2px,transparent 2.0px),
+    radial-gradient(circle at 17% 51%,rgba(255,255,255,0.87) 1.3px,transparent 2.1px),
+    radial-gradient(circle at 9% 16%,rgba(255,255,255,0.57) 1.2px,transparent 2.0px),
+    radial-gradient(circle at 75% 59%,rgba(255,255,255,0.75) 0.9px,transparent 1.7px),
+    radial-gradient(circle at 85% 85%,rgba(255,255,255,0.57) 1.3px,transparent 2.1px),
+    radial-gradient(circle at 55% 11%,rgba(255,255,255,0.57) 1.6px,transparent 2.4px),
+    radial-gradient(circle at 42% 58%,rgba(255,255,255,0.59) 1.0px,transparent 1.8px),
+    radial-gradient(circle at 76% 92%,rgba(255,255,255,0.75) 1.0px,transparent 1.8px),
+    radial-gradient(circle at 29% 52%,rgba(255,255,255,0.8) 1.0px,transparent 1.8px),
+    radial-gradient(circle at 12% 84%,rgba(255,255,255,0.79) 1.8px,transparent 2.6px),
+    radial-gradient(circle at 45% 64%,rgba(255,255,255,0.71) 2.2px,transparent 3.0px),
+    radial-gradient(circle at 36% 28%,rgba(255,255,255,0.64) 2.3px,transparent 3.1px),
+    radial-gradient(circle at 43% 72%,rgba(255,255,255,0.67) 2.1px,transparent 2.9px),
+    radial-gradient(circle at 41% 82%,rgba(255,255,255,0.59) 2.6px,transparent 3.4px),
+    radial-gradient(circle at 26% 48%,rgba(255,255,255,0.72) 1.8px,transparent 2.6px);
+  background-size:137px 137px,137px 137px,137px 137px,191px 191px,191px 191px,191px 191px,263px 263px,263px 263px,263px 263px,311px 311px,311px 311px,311px 311px,409px 409px,409px 409px,409px 409px;
+  animation:xmas-snow 40s linear infinite;opacity:.8;}
+@keyframes xmas-snow{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:137px 274px,-137px 274px,-137px 274px,-191px 573px,191px 573px,-191px 573px,0px 1052px,263px 1052px,263px 1052px,0px 1555px,0px 1555px,311px 1555px,0px 2454px,0px 2454px,-409px 2454px}}
+.xmas-note{display:none;}
+.xmas .xmas-note{display:block;font-size:15px;color:var(--grey-d);margin-top:14px;}
+@media (prefers-reduced-motion: reduce){.xmas .tile.dark::before{opacity:.45;}}
+/* ── END CHRISTMAS ─────────────────────────────────────────── */
 </style>
 </head>
 <body>
@@ -443,7 +476,7 @@ details.adq .body{padding:0 24px 18px;}
 </header>
 <main id="view" tabindex="-1"></main>
 <footer class="foot"><div class="foot-in">
-  <span>Papa New Quizzes. A weekly football quiz for friends. Photos are credited where they appear.</span>
+  <span><span class="xmas-note" style="margin:0 0 2px;font-size:12px;color:inherit">Merry Christmas and a happy new year.</span>Papa New Quizzes. A weekly football quiz for friends. Photos are credited where they appear.</span>
   <a class="link" href="#/admin">Admin</a>
 </div></footer>
 
@@ -603,7 +636,7 @@ function heroTile(q){
     '<p class="eyebrow">'+esc(q.title||'This week')+'</p>'+
     '<h1 class="h-hero" id="hero-h">'+esc(f.name)+(f.name.slice(-1)==='?'?'':'.')+'</h1>'+
     '<p class="sub-hero">'+esc(t==='tenable'&&q.prompt?q.prompt:t==='hol'&&q.prompt?'Who has more '+q.prompt+'?':f.tag)+'</p>'+
-    '<div class="ctas"><a class="pill" href="#/play">Play now</a><a class="pill ghost" href="#/how">See how it works</a></div></div>'+
+    '<div class="ctas"><a class="pill" href="#/play">Play now</a><a class="pill ghost" href="#/how">See how it works</a></div><p class="xmas-note">Merry Christmas from the gaffer.</p></div>'+
     '<div class="art">'+heroArt(q)+'</div>'+(c.credit?'<p class="credit">'+esc(c.credit)+'</p>':'')+'</section>';
 }
 async function renderHome(){
