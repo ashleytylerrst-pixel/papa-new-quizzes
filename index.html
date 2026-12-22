@@ -1408,7 +1408,7 @@ async function xwFinish(){
 // Rounds come from the file below: {"rounds":[{"id":"tenable","quiz":{...},"full":10}]}. "full" is optional, the raw points that earn 100.
 // Scores sit in the same League tab under "Christmas 2026: ...", and the season league leaves those out.
 // Before it's live, preview with ?christmas=before, open or closed. Preview scores stay on the device. Once live, the link does nothing.
-var EVENT={live:false,name:'Christmas 2026',file:'christmas-2026.json',
+var EVENT={live:true,name:'Christmas 2026',file:'christmas-2026.json',
   opens:'2026-12-24T00:00:00Z',closes:'2027-01-01T00:00:00Z',leavesHome:'2027-01-07T00:00:00Z'}; // UK time
 var EV_WEEK=/^Christmas \d{4}: /;
 var EV_PREVIEW=(!EVENT.live&&(/[?&]christmas=(before|open|closed)/.exec(location.search)||[])[1])||window.EV_PREVIEW||'';
