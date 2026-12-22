@@ -1008,8 +1008,10 @@ async function pFinish(){
   await submit(t);$('pg').innerHTML='';
   showResult({big:t,sub:'out of '+max+' points',verdict:verdictFor(t/max),shareBig:String(t),shareSub:t+' of '+max+' pts',
     dots:PR.res.map(function(p,i){return '<i class="'+(p>=4?'on':p>0?'half':'')+'">'+(i+1)+'</i>';}).join(''),
-    review:reviewList(q.questions.map(function(x,i){return reviewRow(i,x.prompt||'Photo '+(i+1),titleCase(splitAlts(x.answers)[0]),PR.res[i]>0,'+'+PR.res[i]);})),celebrate:t>=max*.6});
+    review:reviewList(q.questions.map(function(x,i){return reviewRow(i,x.prompt||'Photo '+(i+1),titleCase(splitAlts(x.answers)[0]),PR.res[i]>0,'+'+PR.res[i],pCredit(x));})),celebrate:t>=max*.6});
 }
+// The source link names the player, so it only shows once the round is over
+function pCredit(x){return x.credit||x.source?'<div class="pic-credit" style="padding:2px 0 0">'+esc(x.credit||'')+(/^https:/.test(x.source||'')?' <a href="'+esc(x.source)+'" target="_blank" rel="noopener" style="color:var(--link)">Photo source</a>':'')+'</div>':'';}
 
 // ═══ CAREER PATH + WHO AM I (shared reveal mechanic) ══════════
 var RV={};
@@ -1405,16 +1407,16 @@ async function xwFinish(){
 // Several rounds open at once, each marked out of 100, with one combined table. Nothing shows until live is true.
 // Rounds come from the file below: {"rounds":[{"id":"tenable","quiz":{...},"full":10}]}. "full" is optional, the raw points that earn 100.
 // Scores sit in the same League tab under "Christmas 2026: ...", and the season league leaves those out.
-// Preview on the real site with ?christmas=before, open or closed. Preview scores stay on the device.
+// Before it's live, preview with ?christmas=before, open or closed. Preview scores stay on the device. Once live, the link does nothing.
 var EVENT={live:false,name:'Christmas 2026',file:'christmas-2026.json',
   opens:'2026-12-24T00:00:00Z',closes:'2027-01-01T00:00:00Z',leavesHome:'2027-01-07T00:00:00Z'}; // UK time
 var EV_WEEK=/^Christmas \d{4}: /;
-var EV_PREVIEW=(/[?&]christmas=(before|open|closed)/.exec(location.search)||[])[1]||window.EV_PREVIEW||'';
+var EV_PREVIEW=(!EVENT.live&&(/[?&]christmas=(before|open|closed)/.exec(location.search)||[])[1])||window.EV_PREVIEW||'';
 var EV_HOW={
   standard:'Every question counts the same. A hint cuts that answer to a third. Stuck? You can finish early.',
   tenable:'10 points an answer. The clock is only for show here.',
   worldies:'Rarer answers score more. 100 means a worldie with every shot.',
-  picture:'Name him early for full marks. The photo keeps clearing if you leave, so finish one before you go.',
+  picture:'Name him early for more points. The photo keeps clearing if you leave, so finish one before you go.',
   career:'Fewer clubs, more points.',
   whoami:'Fewer clues, more points.',
   hol:'Every right call scores.',
@@ -1537,6 +1539,7 @@ async function renderEvStart(id){
   view(loading('Loading the round…'));var R=[];try{R=await evLoad();}catch(e){}
   var r=R.filter(function(x){return x.id===id;})[0];if(!r){go('christmas');return;}
   curEv=r;currentQuiz=r.quiz;fromPast=null;var q=r.quiz,t=typeOf(q),f=FORMATS[t];
+  if(t==='picture')q.questions.forEach(function(x){new Image().src=x.imageUrl;}); // so photo 1 is ready before its clock starts
   view(subnav(f.name,'<a class="link" style="font-size:15px" href="#/christmas">All rounds</a>')+
     '<section class="page-hero"><h1 class="h-page">'+esc(f.name)+(f.name.slice(-1)==='?'?'':'.')+'</h1><p class="sub-tile muted">'+esc(t==='tenable'&&q.prompt?q.prompt:t==='hol'&&q.prompt?'Who has more '+q.prompt+'?':f.tag)+'</p></section>'+
     '<div class="wrap"><div class="card pad start">'+
@@ -1558,7 +1561,7 @@ async function evBegin(){
 function evResult(o){
   var s=o.ev,R=evRounds||[],mine=evDone(playerName),tot=0,n=0;for(var k in mine){tot+=mine[k].row.score;n++;}
   var next=R.filter(function(r){return!mine[r.id];})[0],name=FORMATS[typeOf(currentQuiz)].name;
-  return '<div class="card" id="rc" style="margin-top:14px"><div class="result-top"><div class="result-big num">'+s.pts+'</div><p class="muted">out of 100, from '+s.raw+' of '+s.full+' in the round</p><p class="verdict">'+esc(verdictFor(s.pts/100))+'</p>'+
+  return '<div class="card" id="rc" style="margin-top:14px"><div class="result-top"><div class="result-big num">'+s.pts+'</div><p class="muted">out of 100, from '+s.raw+(s.raw>s.full?'':' of '+s.full)+' in the round</p><p class="verdict">'+esc(verdictFor(s.pts/100))+'</p>'+
     '<p style="margin-top:12px"><span class="badge'+(s.saved?' good':'')+'">'+(EV_PREVIEW?'Preview, not sent':s.saved?'Saved to the Christmas table':'Kept on this device. It’ll send when you’re back online')+'</span></p></div>'+(o.extra||'')+
     '<div class="actions">'+(next?'<a class="pill" href="#/christmas/'+encodeURIComponent(next.id)+'">Next: '+esc(evName(next))+'</a>':'')+'<a class="pill'+(next?' ghost':'')+'" href="#/christmas">See the table</a></div>'+
     '<p style="text-align:center;padding:0 24px 20px"><button class="link" id="sh" aria-expanded="false" aria-controls="share" onclick="toggleShare()">Show results card</button></p></div>'+
@@ -1715,7 +1718,7 @@ function payload(){
     if(!ws.length)return{err:'Add at least one question.'};base.timer=Number(d.w.timer)||0;base.questions=ws;}
   else if(f==='picture'){var ps=d.pic.qs.filter(function(r){return r.imageUrl.trim()||r.answers.trim();});if(!ps.length)return{err:'Add at least one photo.'};
     for(var p=0;p<ps.length;p++){if(!ps[p].imageUrl.trim())return{err:'Photo '+(p+1)+' needs an image link.'};if(!splitAlts(ps[p].answers).length)return{err:'Photo '+(p+1)+' needs the player’s name.'};}
-    base.timer=Math.max(5,Number(d.pic.timer)||20);base.mode=d.pic.mode;base.questions=ps.map(function(r){var o={imageUrl:r.imageUrl.trim(),answers:splitAlts(r.answers)};if(r.credit.trim())o.credit=r.credit.trim();if(r.prompt.trim())o.prompt=r.prompt.trim();return o;});}
+    base.timer=Math.max(5,Number(d.pic.timer)||20);base.mode=d.pic.mode;base.questions=ps.map(function(r){var o={imageUrl:r.imageUrl.trim(),answers:splitAlts(r.answers)};if(r.credit.trim())o.credit=r.credit.trim();if(r.source)o.source=r.source;if(r.prompt.trim())o.prompt=r.prompt.trim();return o;});}
   else if(f==='career'){var cs=d.car.qs.filter(function(r){return r.clubs.trim()||r.answers.trim();});if(!cs.length)return{err:'Add at least one player.'};
     base.questions=[];for(var c=0;c<cs.length;c++){var cl=lines(cs[c].clubs).map(function(l){var s=l.split('|').map(function(x){return x.trim();});if(s.length<2)return{years:'',club:l};var o={years:s[0],club:s[1]};if(s[2])o.country=s[2];return o;});
       if(cl.length<3)return{err:'Player '+(c+1)+' needs at least three clubs.'};if(!splitAlts(cs[c].answers).length)return{err:'Player '+(c+1)+' needs a name.'};base.questions.push({clubs:cl,answers:splitAlts(cs[c].answers)});}}
@@ -1766,7 +1769,7 @@ function importGame(){
   if(t==='standard')draft.std=(g.questions||[]).map(function(q){return{question:q.question||'',answers:j(q.answers),hint:q.hint||'',imageUrl:q.imageUrl||''};});
   if(t==='tenable'){var it=g.items||[];draft.ten={prompt:g.prompt||'',items:nArr(10,function(){return'';}),stats:nArr(10,function(){return'';})};it.slice(0,10).forEach(function(x,k){draft.ten.items[k]=j(x.answers);draft.ten.stats[k]=x.stat||'';});}
   if(t==='worldies')draft.w={timer:g.timer===undefined?25:g.timer,qs:(g.questions||[]).map(function(q){return{question:q.question||'',tiers:[0,1,2,3,4].map(function(k){return((q.tiers||[])[k]||[]).map(j).join('\n');})};})};
-  if(t==='picture')draft.pic={timer:g.timer||20,mode:g.mode==='zoom'?'zoom':'blur',qs:(g.questions||[]).map(function(q){return{imageUrl:q.imageUrl||'',answers:j(q.answers),credit:q.credit||'',prompt:q.prompt||''};})};
+  if(t==='picture')draft.pic={timer:g.timer||20,mode:g.mode==='zoom'?'zoom':'blur',qs:(g.questions||[]).map(function(q){return{imageUrl:q.imageUrl||'',answers:j(q.answers),credit:q.credit||'',prompt:q.prompt||'',source:q.source||''};})};
   if(t==='career')draft.car={qs:(g.questions||[]).map(function(q){return{clubs:(q.clubs||[]).map(function(c){return typeof c==='string'?c:(c.years?c.years+' | ':'')+c.club+(c.country?' | '+c.country:'');}).join('\n'),answers:j(q.answers)};})};
   if(t==='whoami')draft.who={qs:(g.questions||[]).map(function(q){var c=(q.clues||[]).slice(0,5);while(c.length<5)c.push('');return{clues:c,answers:j(q.answers)};})};
   if(t==='hol')draft.hol={prompt:g.prompt||'',lives:g.lives||1,items:(g.items||[]).map(function(x){return x.name+' | '+x.value+(x.note?' | '+x.note:'');}).join('\n')};
