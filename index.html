@@ -618,9 +618,16 @@ function matchScore(guess,alts,shared){
   });
   return best;
 }
+// Entries the guess names exactly, in full or by surname. When there are any, near-typos of other names don't count: "Keane" is never Kane.
+function exactHits(guess,entries){
+  var g=normAns(guess),gw=g.split(' '),gl=gw[gw.length-1],any=false;
+  var hit=entries.map(function(alts){return alts.some(function(a){var t=normAns(a),w=t.split(' ');if(!t)return false;if(g===t)return true;
+    return w.length>1&&!GENERIC[gl]&&gl===w[w.length-1]&&(gw.length===1||firstOk(gw[0],w[0]));});});
+  hit.forEach(function(h){any=any||h;});return any?hit:null;
+}
 function findEntry(guess,entries,found){
-  found=found||[];var shared=sharedLast(entries),full=-1,part=-1,already=false;
-  entries.forEach(function(alts,i){var m=matchScore(guess,alts,shared);if(!m)return;if(found[i]){already=true;return;}if(m===2&&full<0)full=i;else if(m===1&&part<0)part=i;});
+  found=found||[];var shared=sharedLast(entries),only=exactHits(guess,entries),full=-1,part=-1,already=false;
+  entries.forEach(function(alts,i){if(only&&!only[i])return;var m=matchScore(guess,alts,shared);if(!m)return;if(found[i]){already=true;return;}if(m===2&&full<0)full=i;else if(m===1&&part<0)part=i;});
   if(full>=0)return{idx:full};if(part>=0)return{idx:part};if(already)return{already:true};return{};
 }
 function isRight(guess,alts){return findEntry(guess,[splitAlts(alts)]).idx===0;}
@@ -1199,9 +1206,9 @@ function grGuess(){
 // Returns {ok:linkIndex} or {why:message}. A guess counts if the player is on the list,
 // hasn't been used, and every picked tile is one of his.
 function grCheck(v,ids){
-  var entries=GR.L.map(function(l){return l.alts;}),shared=sharedLast(entries),g=normAns(v),best=0,hits=[];
+  var entries=GR.L.map(function(l){return l.alts;}),shared=sharedLast(entries),only=exactHits(v,entries),g=normAns(v),best=0,hits=[];
   // Every listed player the guess could mean, closest first, so "Kane" still finds Harry Kane even though it is one letter off Kanu
-  var sc=entries.map(function(a){return matchScore(v,a,shared);});sc.forEach(function(m,i){if(m){hits.push(i);best=Math.max(best,m);}});
+  var sc=entries.map(function(a,i){return only&&!only[i]?0:matchScore(v,a,shared);});sc.forEach(function(m,i){if(m){hits.push(i);best=Math.max(best,m);}});
   hits.sort(function(a,b){return sc[b]-sc[a];});
   // "Keane" with Roy and Robbie both listed: ask for a first name rather than guess (or typo-match Kane)
   if(shared[g]&&best<2)return{why:'More than one '+titleCase(g)+' on our list. Add a first name.'};
