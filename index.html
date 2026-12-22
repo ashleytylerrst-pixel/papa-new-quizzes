@@ -706,14 +706,15 @@ function heroTile(q){
 }
 async function renderHome(){
   fromPast=null;
-  var q=cachedQuiz();
-  view('<div class="stack">'+(evOnHome()?evHero():'')+'<div id="hero">'+(q&&quizSize(q)?heroTile(q):'<section class="tile dark hero"><div class="copy"><h1 class="h-hero">Papa New Quizzes.</h1><p class="sub-hero">Loading this week’s game…</p></div></section>')+'</div>'+
+  var q=cachedQuiz(),ev=evOnHome();if(q&&beforeEvent(q.savedAt))q=null;
+  view('<div class="stack">'+(ev?evHero():'')+'<div id="hero"'+(ev&&!q?' hidden':'')+'>'+(q&&quizSize(q)?heroTile(q):'<section class="tile dark hero"><div class="copy"><h1 class="h-hero">Papa New Quizzes.</h1><p class="sub-hero">Loading this week’s game…</p></div></section>')+'</div>'+
     '<section class="tile light" id="lg-tile" style="min-height:560px" aria-labelledby="lg-h"><div class="copy"><h2 class="h-hero" id="lg-h">The league.</h2><p class="sub-hero muted">Loading the table…</p></div></section>'+
     '<div class="grid"><section class="tile dark" id="past-tile" aria-labelledby="pt-h"><div class="copy"><h2 class="h-tile" id="pt-h">Missed a week?</h2><p class="sub-tile">Every past game still counts.</p><div class="ctas"><a class="pill" href="#/past">Browse past games</a></div></div><div class="art" id="past-art"></div></section>'+
     '<section class="tile light" id="last-tile" aria-labelledby="lw-h"><div class="copy"><h2 class="h-tile" id="lw-h">Last week.</h2><p class="sub-tile muted">Loading…</p></div></section></div></div>');
   getWeekQuiz().then(function(nq){
     if(!$('hero'))return;
-    if(nq){currentQuiz=nq;if(!q||JSON.stringify(q)!==JSON.stringify(nq))$('hero').innerHTML=heroTile(nq);}
+    if(ev&&(!nq||beforeEvent(nq.savedAt))){$('hero').hidden=true;return;}
+    if(nq){$('hero').hidden=false;currentQuiz=nq;if(!q||JSON.stringify(q)!==JSON.stringify(nq))$('hero').innerHTML=heroTile(nq);}
     else $('hero').innerHTML='<section class="tile dark hero"><div class="copy"><h1 class="h-hero">Next round soon.</h1><p class="sub-hero">The gaffer hasn’t set this week’s game yet.</p><div class="ctas"><a class="pill" href="#/past">Play a past game</a></div></div></section>';
   }).catch(function(){if($('hero')&&!q)$('hero').innerHTML='<section class="tile dark hero"><div class="copy"><h1 class="h-hero">Couldn’t load.</h1><p class="sub-hero">Usually a short blip.</p><div class="ctas"><button class="pill" onclick="route()">Try again</button></div></div></section>';});
   api('getLeague').then(function(d){fillLeagueTiles(d);}).catch(function(){});
@@ -733,14 +734,14 @@ function fillLeagueTiles(d){
   }
   var lt=$('last-tile');if(!lt)return;
   var cur=(cachedQuiz()||{}).title, idx=weeks.length-1;
-  if(idx>=0&&weeks[idx]===cur)idx--;
+  if(idx>=0&&weeks[idx]===cur&&!beforeEvent((cachedQuiz()||{}).savedAt))idx--;
   if(idx<0){lt.innerHTML='<div class="copy"><h2 class="h-tile">Last week.</h2><p class="sub-tile muted">Last week’s top scorer shows here from next week.</p></div>';return;}
   var best=null;L.forEach(function(p){var s=p.weekScores[idx];if(s!==null&&(!best||s>best.s))best={n:p.name,s:s};});
   lt.innerHTML='<div class="copy"><h2 class="h-tile">'+(best?esc(best.n)+' topped last week.':'Nobody played last week.')+'</h2><p class="sub-tile muted">'+(best?esc(best.s)+' points in '+esc(weeks[idx])+', the best score that week.':'')+'</p><div class="ctas"><a class="pill ghost" href="#/league">See the table</a></div></div>';
 }
 function fillPastTile(list){
   var a=$('past-art');if(!a)return;
-  var items=list.filter(function(q){return!q.isCurrent;}).slice(0,4);
+  var items=list.filter(function(q){return!q.isCurrent||beforeEvent(q.savedAt);}).slice(0,4);
   if(!items.length){a.innerHTML='<p class="muted" style="padding-bottom:48px">Past games appear here once next week’s goes live.</p>';return;}
   a.innerHTML='<div class="tile-list">'+items.map(function(q){var f=FORMATS[q.type]||FORMATS.standard;
     return '<a href="#/play/'+encodeURIComponent(q.id)+'">'+esc(q.title||'Untitled')+(q.played?'<b>Played, '+q.score+' pts</b>':'<span>'+esc(f.name)+'</span>')+'</a>';}).join('')+'</div>';
@@ -1409,7 +1410,7 @@ async function xwFinish(){
 // Scores sit in the same League tab under "Christmas 2026: ...", and the season league leaves those out.
 // Before it's live, preview with ?christmas=before, open or closed. Preview scores stay on the device. Once live, the link does nothing.
 var EVENT={live:true,name:'Christmas 2026',file:'christmas-2026.json',
-  opens:'2026-12-24T00:00:00Z',closes:'2027-01-01T00:00:00Z',leavesHome:'2027-01-07T00:00:00Z'}; // UK time
+  opens:'2026-12-22T11:00:00Z',closes:'2027-01-01T00:00:00Z',leavesHome:'2027-01-07T00:00:00Z'}; // UK time
 var EV_WEEK=/^Christmas \d{4}: /;
 var EV_PREVIEW=(!EVENT.live&&(/[?&]christmas=(before|open|closed)/.exec(location.search)||[])[1])||window.EV_PREVIEW||'';
 var EV_HOW={
@@ -1428,6 +1429,8 @@ function evPhase(){
   var n=Date.now();return n<Date.parse(EVENT.opens)?'before':n<Date.parse(EVENT.closes)?'open':'closed';
 }
 function evOnHome(){var p=evPhase();return p!=='off'&&(EV_PREVIEW||Date.now()<Date.parse(EVENT.leavesHome));}
+// While the event is on the home page, a weekly game saved before it opened moves to Past. One saved later shows as normal.
+function beforeEvent(savedAt){return !!evOnHome()&&!(Date.parse(savedAt)>=Date.parse(EVENT.opens));}
 async function evLoad(){
   if(evRounds)return evRounds;
   var r=await fetch(EVENT.file,{cache:'no-cache'});if(!r.ok)throw new Error('No rounds');
@@ -1499,7 +1502,7 @@ function evHero(){
   var ph=evPhase();
   return '<section class="tile dark" id="ev-hero" aria-labelledby="ev-h"><div class="copy"><h1 class="h-hero" id="ev-h">'+(ph==='closed'?'Christmas is settled.':'The Christmas nine.')+'</h1>'+
     '<p class="sub-hero">'+(ph==='closed'?'The final table is in.':'Every quiz we have, one final table. '+esc(evWhen(ph)))+'</p>'+
-    '<div class="ctas"><a class="pill" href="#/christmas">'+(ph==='open'?'Open the rounds':ph==='closed'?'See the final table':'See what’s coming')+'</a></div></div>'+
+    '<div class="ctas"><a class="pill" href="#/christmas">'+(ph==='open'?'Open the rounds':ph==='closed'?'See the final table':'See what’s coming')+'</a></div><p class="xmas-note">Merry Christmas from the gaffer.</p></div>'+
     '<div class="art"><div class="doors mini" aria-hidden="true">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<i>'+n+'</i>';}).join('')+'</div></div></section>';
 }
 async function renderEvent(){
@@ -1579,7 +1582,7 @@ async function loadPast(){
   try{var d=await api('getArchive',{player:n.length>=2?n:''}),L=d.quizzes||[];if(!$('plist'))return;
     if(!L.length){el.innerHTML='<div class="empty"><h2 class="h-tile" style="font-size:24px">Nothing here yet.</h2><p>Past games appear once next week’s goes live.</p></div>';return;}
     el.innerHTML=L.map(function(q){var f=FORMATS[q.type]||FORMATS.standard,meta=f.name+(q.savedAt?', '+fmtDate(q.savedAt):'');
-      var right=q.played?'<span class="badge good num">Played, '+q.score+' pts'+(q.timeSeconds!==null&&q.timeSeconds!==undefined?' in '+fmtTime(q.timeSeconds):'')+'</span>':q.isCurrent?'<span class="badge">This week</span>':'<svg class="chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var right=q.played?'<span class="badge good num">Played, '+q.score+' pts'+(q.timeSeconds!==null&&q.timeSeconds!==undefined?' in '+fmtTime(q.timeSeconds):'')+'</span>':q.isCurrent&&!beforeEvent(q.savedAt)?'<span class="badge">This week</span>':'<svg class="chev" viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       var inner='<div class="li-main"><div class="li-title">'+esc(q.title||'Untitled')+'</div><div class="li-meta">'+esc(meta)+'</div></div>'+right;
       return q.played?'<div class="li">'+inner+'</div>':'<a href="'+(q.isCurrent?'#/play':'#/play/'+encodeURIComponent(q.id))+'">'+inner+'</a>';}).join('');
   }catch(e){el.innerHTML='<div class="empty"><p>Couldn’t load. Try again in a moment.</p><div class="ctas"><button class="pill" onclick="loadPast()">Try Again</button></div></div>';}
